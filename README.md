@@ -268,7 +268,10 @@ After changing the JSON, call `component.refreshMessages()` on each connected
 instance that needs the new messages. The method returns `true` on success.
 It returns `false` when the instance is disconnected. Invalid configuration
 also returns `false`, reports the failure with `console.error`, and retains the
-last valid messages. Correct the configuration and call it again to recover.
+entire last valid message set without partial updates. If shared or instance
+configuration is invalid on initial connection, the component logs the failure,
+keeps its initial English messages, and still enhances the native content.
+Correct the configuration and call `refreshMessages()` to recover.
 It doesn’t start or complete a refresh, dispatch events, move focus, or change
 interaction state.
 
