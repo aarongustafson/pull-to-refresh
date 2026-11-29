@@ -90,3 +90,33 @@ test('invalid shared messages report failure, keep working text, and recover exp
 		'Recovered pull',
 	);
 });
+
+test('initial resolution is atomic for detached setters and property replay', async ({
+	page,
+}) => {
+	await open(page);
+	const results = await page.evaluate(() => {
+		const Base = customElements.get('pull-to-refresh');
+		return ['pull-to-refresh', 'late-browser-pull-messages'].map((tag) => {
+			const element = document.createElement(tag);
+			element.indicatorMessage = 'Initial authored message';
+			element.releaseMessage = ' ';
+			document.body.append(element);
+			if (tag !== 'pull-to-refresh')
+				customElements.define(tag, class extends Base {});
+			const initial = element.shadowRoot.querySelector(
+				'.ptr-indicator-text',
+			).textContent;
+			element.releaseMessage = 'Recovered release';
+			const recovered = element.shadowRoot.querySelector(
+				'.ptr-indicator-text',
+			).textContent;
+			element.remove();
+			return { initial, recovered };
+		});
+	});
+	expect(results).toEqual([
+		{ initial: '↓ Pull to refresh', recovered: 'Initial authored message' },
+		{ initial: '↓ Pull to refresh', recovered: 'Initial authored message' },
+	]);
+});

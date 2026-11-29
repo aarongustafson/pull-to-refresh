@@ -155,6 +155,39 @@ describe('PullToRefreshElement', () => {
 			other.remove();
 		});
 
+		it.each(['attributes', 'property replay'])(
+			'validates initial messages together before committing %s',
+			(source) => {
+				const error = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				const other = document.createElement(
+					source === 'attributes'
+						? 'pull-to-refresh'
+						: 'late-invalid-pull-messages',
+				);
+				other.indicatorMessage = 'Authored pull';
+				other.releaseMessage = ' ';
+				document.body.append(other);
+				if (source === 'property replay')
+					customElements.define(
+						'late-invalid-pull-messages',
+						class extends PullToRefreshElement {},
+					);
+				expect(error).toHaveBeenCalled();
+				expect(other._indicatorTextEl.textContent).toBe(
+					'↓ Pull to refresh',
+				);
+				expect(other.releaseText).toBe('↻ Release to refresh');
+				other.releaseMessage = 'Valid release';
+				expect(other.refreshMessages()).toBe(true);
+				expect(other._indicatorTextEl.textContent).toBe(
+					'Authored pull',
+				);
+				other.remove();
+			},
+		);
+
 		it('falls back per missing legacy catalog key and rereads inherited language', () => {
 			PullToRefreshElement.registerTranslations({
 				fr: { indicator: 'Registered pull' },

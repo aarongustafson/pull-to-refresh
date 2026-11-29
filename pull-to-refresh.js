@@ -176,7 +176,7 @@ export class PullToRefreshElement extends HTMLElement {
 			case 'indicator-message':
 			case 'release-message':
 			case 'refreshing-message':
-				if (this.__readMessages())
+				if (this._indicatorTextEl && this.__readMessages())
 					this.updateIndicatorText({ force: true });
 				break;
 			case 'threshold': {

@@ -252,35 +252,6 @@
 							},
 							"description": "Disables text selection during pull gesture",
 							"fieldName": "disableSelection"
-						},
-						{
-							"kind": "javascript-module",
-							"path": "define.js",
-							"declarations": [
-								{
-									"kind": "function",
-									"name": "definePullToRefresh",
-									"description": "Automatically called on import. Register the default or supplied tag if a registry is available and the tag is not already registered.",
-									"parameters": [
-										{
-											"name": "tagName",
-											"type": { "text": "string" },
-											"default": "'pull-to-refresh'"
-										}
-									],
-									"return": { "type": { "text": "boolean" } }
-								}
-							],
-							"exports": [
-								{
-									"kind": "js",
-									"name": "definePullToRefresh",
-									"declaration": {
-										"name": "definePullToRefresh",
-										"module": "define.js"
-									}
-								}
-							]
 						}
 					],
 					"slots": [
@@ -335,6 +306,35 @@
 					"declaration": {
 						"name": "PullToRefreshElement",
 						"module": "pull-to-refresh.js"
+					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "define.js",
+			"declarations": [
+				{
+					"kind": "function",
+					"name": "definePullToRefresh",
+					"description": "Automatically called on import. Register the default or supplied tag if a registry is available and the tag is not already registered.",
+					"parameters": [
+						{
+							"name": "tagName",
+							"type": { "text": "string" },
+							"default": "'pull-to-refresh'"
+						}
+					],
+					"return": { "type": { "text": "boolean" } }
+				}
+			],
+			"exports": [
+				{
+					"kind": "js",
+					"name": "definePullToRefresh",
+					"declaration": {
+						"name": "definePullToRefresh",
+						"module": "define.js"
 					}
 				}
 			]
