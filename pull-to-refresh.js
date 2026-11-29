@@ -1,5 +1,51 @@
 import defaultTranslations from './translations.json' with { type: 'json' };
 
+const messageNames = [
+	'indicator-message',
+	'release-message',
+	'refreshing-message',
+];
+const sharedConfigurations = new WeakMap();
+
+function validateMessage(value) {
+	if (typeof value !== 'string' || !value.trim())
+		throw new TypeError(
+			'Pull-to-refresh messages must be nonempty strings.',
+		);
+}
+
+function sharedMessages(document) {
+	const scripts = document.querySelectorAll('[data-pull-to-refresh-config]');
+	if (scripts.length > 1)
+		throw new TypeError(
+			'Use only one pull-to-refresh configuration script per document.',
+		);
+	if (!scripts.length) return {};
+	const script = scripts[0];
+	if (
+		script.localName !== 'script' ||
+		script.type.trim().toLowerCase() !== 'application/json' ||
+		script.hasAttribute('src') ||
+		script.getAttribute('data-pull-to-refresh-config') !== ''
+	)
+		throw new TypeError(
+			'Use an inline application/json script with an empty data-pull-to-refresh-config attribute.',
+		);
+	const text = script.textContent;
+	const cached = sharedConfigurations.get(script);
+	if (cached?.text === text) return cached.messages;
+	const messages = JSON.parse(text);
+	if (!messages || typeof messages !== 'object' || Array.isArray(messages))
+		throw new TypeError('Pull-to-refresh configuration must be an object.');
+	for (const [name, value] of Object.entries(messages)) {
+		if (!messageNames.includes(name))
+			throw new TypeError(`Unknown pull-to-refresh message: ${name}.`);
+		validateMessage(value);
+	}
+	sharedConfigurations.set(script, { text, messages });
+	return messages;
+}
+
 /**
  * PullToRefreshElement - Web component that enables pull-to-refresh functionality
  *
@@ -9,6 +55,9 @@ import defaultTranslations from './translations.json' with { type: 'json' };
  * @attr {string} indicator-text - Text shown when pulling down (default: localized "↓ Pull to refresh")
  * @attr {string} release-text - Text shown when ready to release (default: localized "↻ Release to refresh")
  * @attr {string} refreshing-text - Text shown while refreshing (default: localized "⏳ Refreshing...")
+ * @attr {string} indicator-message - Complete literal message while pulling; supersedes indicator-text.
+ * @attr {string} release-message - Complete literal message beyond the threshold; supersedes release-text.
+ * @attr {string} refreshing-message - Complete literal message while refreshing; supersedes refreshing-text.
  * @attr {string} lang - Language code for localization (falls back to closest [lang], document lang, or 'en')
  * @attr {boolean} disabled - Disables the pull-to-refresh functionality
  * @attr {boolean} disable-selection - Disables text selection during pull gesture
@@ -29,8 +78,12 @@ import defaultTranslations from './translations.json' with { type: 'json' };
  * @cssprop --ptr-transition-duration - Duration of indicator transitions (default: 0.2s)
  */
 export class PullToRefreshElement extends HTMLElement {
+	#messages = { ...defaultTranslations.en };
+
+	/** @deprecated Prefer authored instance/shared messages. Removal is reserved for a future major release. */
 	static customTranslations = {};
 
+	/** @deprecated Prefer authored instance/shared messages. Removal is reserved for a future major release. */
 	static registerTranslations(translations) {
 		this.customTranslations = {
 			...this.customTranslations,
@@ -47,6 +100,7 @@ export class PullToRefreshElement extends HTMLElement {
 			'lang',
 			'disabled',
 			'disable-selection',
+			...messageNames,
 		];
 	}
 
@@ -90,10 +144,14 @@ export class PullToRefreshElement extends HTMLElement {
 		this.__upgradeProperty('indicatorText');
 		this.__upgradeProperty('releaseText');
 		this.__upgradeProperty('refreshingText');
+		this.__upgradeProperty('indicatorMessage');
+		this.__upgradeProperty('releaseMessage');
+		this.__upgradeProperty('refreshingMessage');
 		this.__upgradeProperty('disabled');
 		this.__upgradeProperty('disableSelection');
 		this.__upgradeProperty('lang');
 		this.__lang = this.__resolveLang();
+		this.__readMessages();
 
 		this.render();
 		this.setupEventListeners();
@@ -112,13 +170,14 @@ export class PullToRefreshElement extends HTMLElement {
 
 		switch (name) {
 			case 'lang':
-				this.__lang = this.__resolveLang();
-				this.updateIndicatorText({ force: true });
-				break;
 			case 'indicator-text':
 			case 'release-text':
 			case 'refreshing-text':
-				this.updateIndicatorText({ force: true });
+			case 'indicator-message':
+			case 'release-message':
+			case 'refreshing-message':
+				if (this._indicatorTextEl && this.__readMessages())
+					this.updateIndicatorText({ force: true });
 				break;
 			case 'threshold': {
 				if (newValue !== null) {
@@ -151,15 +210,45 @@ export class PullToRefreshElement extends HTMLElement {
 	}
 
 	__getTranslations() {
-		// Merge default and custom translations (custom takes precedence)
-		const allTranslations = {
-			...defaultTranslations,
-			...PullToRefreshElement.customTranslations,
-		};
-
 		// Get base language code (e.g., 'en-US' -> 'en')
 		const langCode = this.__lang.split('-')[0];
-		return allTranslations[langCode] || allTranslations.en;
+		return {
+			...defaultTranslations.en,
+			...this.constructor.customTranslations.en,
+			...defaultTranslations[langCode],
+			...this.constructor.customTranslations[langCode],
+		};
+	}
+
+	__readMessages() {
+		try {
+			const shared = sharedMessages(this.ownerDocument);
+			this.__lang = this.__resolveLang();
+			const translations = this.__getTranslations();
+			const messages = {};
+			for (const name of messageNames) {
+				const key = name.replace('-message', '');
+				const value =
+					this.getAttribute(name) ??
+					(this.getAttribute(`${key}-text`) ||
+						shared[name] ||
+						translations[key]);
+				validateMessage(value);
+				messages[key] = value;
+			}
+			this.#messages = messages;
+			return true;
+		} catch (error) {
+			console.error('pull-to-refresh could not refresh messages:', error);
+			return false;
+		}
+	}
+
+	refreshMessages() {
+		if (!this.isConnected) return false;
+		if (!this.__readMessages()) return false;
+		this.updateIndicatorText({ force: true });
+		return true;
 	}
 
 	setupEventListeners() {
@@ -444,9 +533,36 @@ export class PullToRefreshElement extends HTMLElement {
 		this.setAttribute('threshold', String(Math.round(numericValue)));
 	}
 
+	get indicatorMessage() {
+		return this.getAttribute('indicator-message');
+	}
+
+	set indicatorMessage(value) {
+		if (value == null) this.removeAttribute('indicator-message');
+		else this.setAttribute('indicator-message', value);
+	}
+
+	get releaseMessage() {
+		return this.getAttribute('release-message');
+	}
+
+	set releaseMessage(value) {
+		if (value == null) this.removeAttribute('release-message');
+		else this.setAttribute('release-message', value);
+	}
+
+	get refreshingMessage() {
+		return this.getAttribute('refreshing-message');
+	}
+
+	set refreshingMessage(value) {
+		if (value == null) this.removeAttribute('refreshing-message');
+		else this.setAttribute('refreshing-message', value);
+	}
+
+	/** @deprecated Use indicatorMessage or shared JSON messages. */
 	get indicatorText() {
-		const t = this.__getTranslations();
-		return this.getAttribute('indicator-text') || t.indicator;
+		return this.#messages.indicator;
 	}
 
 	set indicatorText(value) {
@@ -457,9 +573,9 @@ export class PullToRefreshElement extends HTMLElement {
 		this.setAttribute('indicator-text', value);
 	}
 
+	/** @deprecated Use releaseMessage or shared JSON messages. */
 	get releaseText() {
-		const t = this.__getTranslations();
-		return this.getAttribute('release-text') || t.release;
+		return this.#messages.release;
 	}
 
 	set releaseText(value) {
@@ -470,9 +586,9 @@ export class PullToRefreshElement extends HTMLElement {
 		this.setAttribute('release-text', value);
 	}
 
+	/** @deprecated Use refreshingMessage or shared JSON messages. */
 	get refreshingText() {
-		const t = this.__getTranslations();
-		return this.getAttribute('refreshing-text') || t.refreshing;
+		return this.#messages.refreshing;
 	}
 
 	set refreshingText(value) {
@@ -570,7 +686,7 @@ export class PullToRefreshElement extends HTMLElement {
 			<div class="ptr-container">
 				<div class="ptr-indicator" role="status" aria-live="assertive">
 					<slot name="indicator">
-						<span class="ptr-indicator-text">${this.indicatorText}</span>
+						<span class="ptr-indicator-text"></span>
 					</slot>
 				</div>
 				<div class="ptr-content">
@@ -592,7 +708,7 @@ export class PullToRefreshElement extends HTMLElement {
 		return (
 			this.getAttribute('lang') ||
 			this.closest('[lang]')?.getAttribute('lang') ||
-			document.documentElement.lang ||
+			this.ownerDocument.documentElement.lang ||
 			'en'
 		);
 	}

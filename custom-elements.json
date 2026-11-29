@@ -13,6 +13,46 @@
 					"members": [
 						{
 							"kind": "field",
+							"name": "customTranslations",
+							"static": true,
+							"type": {
+								"text": "Record<string, PullToRefreshTranslationSet>"
+							},
+							"deprecated": "Prefer authored instance/shared messages. Removal is reserved for a future major release.",
+							"description": "Registered legacy base-language catalogs. Registration replaces whole language entries; message resolution falls back per missing key."
+						},
+						{
+							"kind": "field",
+							"name": "indicatorMessage",
+							"type": { "text": "string | null" },
+							"description": "Authored literal pulling message; null when absent. Nullish assignment removes the attribute.",
+							"attribute": "indicator-message"
+						},
+						{
+							"kind": "field",
+							"name": "releaseMessage",
+							"type": { "text": "string | null" },
+							"description": "Authored literal release message; null when absent. Nullish assignment removes the attribute.",
+							"attribute": "release-message"
+						},
+						{
+							"kind": "field",
+							"name": "refreshingMessage",
+							"type": { "text": "string | null" },
+							"description": "Authored literal refreshing message; null when absent. Nullish assignment removes the attribute.",
+							"attribute": "refreshing-message"
+						},
+						{
+							"kind": "method",
+							"name": "refreshMessages",
+							"description": "Reread authored/shared messages, registered catalogs, and inherited language without triggering an action or changing nodes, gesture state, or focus. Invalid configuration logs an error and retains the last working messages.",
+							"return": {
+								"type": { "text": "boolean" },
+								"description": "False when disconnected or invalid; true on success."
+							}
+						},
+						{
+							"kind": "field",
 							"name": "threshold",
 							"type": {
 								"text": "number"
@@ -24,6 +64,7 @@
 						{
 							"kind": "field",
 							"name": "indicatorText",
+							"deprecated": "Use indicatorMessage or shared JSON messages. Removal is reserved for a future major release.",
 							"type": {
 								"text": "string"
 							},
@@ -33,6 +74,7 @@
 						{
 							"kind": "field",
 							"name": "releaseText",
+							"deprecated": "Use releaseMessage or shared JSON messages. Removal is reserved for a future major release.",
 							"type": {
 								"text": "string"
 							},
@@ -42,6 +84,7 @@
 						{
 							"kind": "field",
 							"name": "refreshingText",
+							"deprecated": "Use refreshingMessage or shared JSON messages. Removal is reserved for a future major release.",
 							"type": {
 								"text": "string"
 							},
@@ -71,6 +114,7 @@
 						{
 							"kind": "method",
 							"name": "registerTranslations",
+							"deprecated": "Prefer authored instance/shared messages. Bundled catalogs and registration remain supported until a future major release.",
 							"static": true,
 							"parameters": [
 								{
@@ -133,6 +177,24 @@
 					],
 					"attributes": [
 						{
+							"name": "indicator-message",
+							"type": { "text": "string" },
+							"description": "Nonempty literal pulling message. Precedence: new instance message, nonempty legacy text, shared page message, registered base-language key, bundled key, English.",
+							"fieldName": "indicatorMessage"
+						},
+						{
+							"name": "release-message",
+							"type": { "text": "string" },
+							"description": "Nonempty literal message beyond the threshold; uses per-key instance/legacy/shared/catalog fallback.",
+							"fieldName": "releaseMessage"
+						},
+						{
+							"name": "refreshing-message",
+							"type": { "text": "string" },
+							"description": "Nonempty literal message while refreshing; uses per-key instance/legacy/shared/catalog fallback.",
+							"fieldName": "refreshingMessage"
+						},
+						{
 							"name": "threshold",
 							"type": {
 								"text": "number"
@@ -143,6 +205,7 @@
 						},
 						{
 							"name": "indicator-text",
+							"deprecated": "Use indicator-message or shared JSON messages. Removal is reserved for a future major release.",
 							"type": {
 								"text": "string"
 							},
@@ -151,6 +214,7 @@
 						},
 						{
 							"name": "release-text",
+							"deprecated": "Use release-message or shared JSON messages. Removal is reserved for a future major release.",
 							"type": {
 								"text": "string"
 							},
@@ -159,6 +223,7 @@
 						},
 						{
 							"name": "refreshing-text",
+							"deprecated": "Use refreshing-message or shared JSON messages. Removal is reserved for a future major release.",
 							"type": {
 								"text": "string"
 							},
@@ -241,6 +306,35 @@
 					"declaration": {
 						"name": "PullToRefreshElement",
 						"module": "pull-to-refresh.js"
+					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "define.js",
+			"declarations": [
+				{
+					"kind": "function",
+					"name": "definePullToRefresh",
+					"description": "Automatically called on import. Register the default or supplied tag if a registry is available and the tag is not already registered.",
+					"parameters": [
+						{
+							"name": "tagName",
+							"type": { "text": "string" },
+							"default": "'pull-to-refresh'"
+						}
+					],
+					"return": { "type": { "text": "boolean" } }
+				}
+			],
+			"exports": [
+				{
+					"kind": "js",
+					"name": "definePullToRefresh",
+					"declaration": {
+						"name": "definePullToRefresh",
+						"module": "define.js"
 					}
 				}
 			]

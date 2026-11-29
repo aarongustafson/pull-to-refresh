@@ -11,6 +11,7 @@ export default [
 			'demo/**',
 			'test-results/**',
 			'playwright-report/**',
+			'test/types.ts',
 		],
 	},
 ];

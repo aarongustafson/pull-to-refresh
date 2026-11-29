@@ -57,6 +57,7 @@
 		"test:run": "vitest run",
 		"test:coverage": "vitest run --coverage",
 		"test:browser": "playwright test",
+		"test:types": "tsc --noEmit --strict --target es2022 --module nodenext --moduleResolution nodenext test/types.ts",
 		"demo:check": "node scripts/check-demo-shared.js",
 		"lint": "npm run demo:check && npm run lint:eslint && npm run lint:prettier",
 		"format": "npm run format:eslint && npm run format:prettier",
@@ -68,6 +69,7 @@
 		"postversion": "git push --follow-tags"
 	},
 	"devDependencies": {
+		"@aarongustafson/tabbed-interface": "3.1.0",
 		"@playwright/test": "^1.64.0",
 		"@open-wc/eslint-config": "^13.1.0",
 		"@testing-library/dom": "^10.4.2",
@@ -79,7 +81,8 @@
 		"happy-dom": "^21.0.4",
 		"prettier": "^3.9.9",
 		"vitest": "^5.0.5",
-		"microlighter": "2.2.0"
+		"microlighter": "2.2.0",
+		"typescript": "^7.0.2"
 	},
 	"publishConfig": {
 		"access": "public"

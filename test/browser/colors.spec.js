@@ -546,6 +546,9 @@ test('real mouse pointer drag changes release/loading messages and completes wit
 test('320px reflow and enlarged text keep code left/live right only at wide widths', async ({
 	page,
 }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem('web-component-demo-tabs', 'off');
+	});
 	await demo(page, 'index');
 	for (const width of [1280, 320]) {
 		await page.setViewportSize({ width, height: 900 });
@@ -558,8 +561,8 @@ test('320px reflow and enlarged text keep code left/live right only at wide widt
 			),
 		).toBe(true);
 		const pair = page.locator('.code-demo-pair').first();
-		const code = await pair.locator(':scope > micro-lighter').boundingBox();
-		const live = await pair.locator(':scope > .demo').boundingBox();
+		const code = await pair.locator('micro-lighter').boundingBox();
+		const live = await pair.locator('.demo').boundingBox();
 		if (width === 320)
 			expect(live.y).toBeGreaterThanOrEqual(code.y + code.height);
 		else expect(live.x).toBeGreaterThanOrEqual(code.x + code.width);
