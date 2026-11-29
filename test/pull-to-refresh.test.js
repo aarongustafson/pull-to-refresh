@@ -29,6 +29,200 @@ describe('PullToRefreshElement', () => {
 		expect(element.shadowRoot).toBeTruthy();
 	});
 
+	describe('authored and shared messages', () => {
+		let translations;
+
+		beforeEach(() => {
+			translations = PullToRefreshElement.customTranslations;
+			PullToRefreshElement.customTranslations = {};
+		});
+
+		afterEach(() => {
+			PullToRefreshElement.customTranslations = translations;
+			document.documentElement.lang = '';
+			vi.restoreAllMocks();
+		});
+
+		function shared(value) {
+			const script = document.createElement('script');
+			script.type = 'application/json';
+			script.setAttribute('data-pull-to-refresh-config', '');
+			script.textContent = JSON.stringify(value);
+			document.body.prepend(script);
+			return script;
+		}
+
+		it('resolves each message with instance, legacy, shared, and locale precedence', () => {
+			shared({
+				'indicator-message': 'Shared pull',
+				'release-message': 'Shared release',
+			});
+			element.lang = 'fr-CA';
+			element.indicatorText = 'Legacy pull';
+			element.indicatorMessage = 'Instance pull';
+			expect(element.indicatorMessage).toBe('Instance pull');
+			expect(element.getAttribute('indicator-message')).toBe(
+				'Instance pull',
+			);
+			expect(element.indicatorText).toBe('Instance pull');
+			expect(element.releaseText).toBe('Shared release');
+			expect(element.refreshingText).toBe('⏳ Actualisation...');
+			element.indicatorMessage = null;
+			expect(element.indicatorMessage).toBeNull();
+			expect(element.indicatorText).toBe('Legacy pull');
+			element.indicatorText = null;
+			expect(element.indicatorText).toBe('Shared pull');
+			element.releaseMessage = 'Instance release';
+			element.refreshingMessage = 'Instance loading';
+			expect(element.releaseText).toBe('Instance release');
+			expect(element.refreshingText).toBe('Instance loading');
+			element.releaseMessage = undefined;
+			expect(element.releaseMessage).toBeNull();
+		});
+
+		it('rereads shared messages without starting an action or replacing nodes and state', () => {
+			const script = shared({ 'release-message': 'Release now' });
+			element.isPulling = true;
+			element.currentY = 100;
+			const indicator = element._indicator;
+			const listener = vi.fn();
+			element.addEventListener('ptr:refresh', listener);
+			expect(element.refreshMessages()).toBe(true);
+			expect(element._indicatorTextEl.textContent).toBe('Release now');
+			script.textContent = JSON.stringify({
+				'release-message': 'Updated release',
+			});
+			expect(element.refreshMessages()).toBe(true);
+			expect(element._indicatorTextEl.textContent).toBe(
+				'Updated release',
+			);
+			expect(element._indicator).toBe(indicator);
+			expect(element.currentY).toBe(100);
+			expect(element.isPulling).toBe(true);
+			expect(listener).not.toHaveBeenCalled();
+			element.isRefreshing = true;
+			element.refreshingMessage = 'Waiting for updates';
+			expect(element._indicatorTextEl.textContent).toBe(
+				'Waiting for updates',
+			);
+			expect(element.isRefreshing).toBe(true);
+			element.remove();
+			expect(element.refreshMessages()).toBe(false);
+		});
+
+		it('renders initial authored messages as literal text, including markup and braces', () => {
+			const other = document.createElement('pull-to-refresh');
+			other.indicatorMessage = '<img src=x onerror=alert(1)>{literal}';
+			document.body.append(other);
+			expect(other._indicatorTextEl.textContent).toBe(
+				'<img src=x onerror=alert(1)>{literal}',
+			);
+			expect(other.shadowRoot.querySelector('img')).toBeNull();
+			other.remove();
+		});
+
+		it('shares defaults without coupling overrides across instances', () => {
+			shared({ 'indicator-message': 'Page pull' });
+			const other = document.createElement('pull-to-refresh');
+			document.body.append(other);
+			element.refreshMessages();
+			element.indicatorMessage = 'Local pull';
+			expect(element.indicatorText).toBe('Local pull');
+			expect(other.indicatorText).toBe('Page pull');
+			other.remove();
+		});
+
+		it('replays authored message properties set before definition', () => {
+			const other = document.createElement('late-pull-messages');
+			other.indicatorMessage = 'Before upgrade';
+			other.releaseMessage = 'Release after upgrade';
+			other.refreshingMessage = 'Loading after upgrade';
+			document.body.append(other);
+			customElements.define(
+				'late-pull-messages',
+				class extends PullToRefreshElement {},
+			);
+			expect(other.getAttribute('indicator-message')).toBe(
+				'Before upgrade',
+			);
+			expect(other.getAttribute('release-message')).toBe(
+				'Release after upgrade',
+			);
+			expect(other.getAttribute('refreshing-message')).toBe(
+				'Loading after upgrade',
+			);
+			expect(other._indicatorTextEl.textContent).toBe('Before upgrade');
+			other.remove();
+		});
+
+		it('falls back per missing legacy catalog key and rereads inherited language', () => {
+			PullToRefreshElement.registerTranslations({
+				fr: { indicator: 'Registered pull' },
+			});
+			document.documentElement.lang = 'fr';
+			expect(element.refreshMessages()).toBe(true);
+			expect(element.indicatorText).toBe('Registered pull');
+			expect(element.releaseText).toBe('↻ Relâchez pour actualiser');
+			expect(element.refreshingText).toBe('⏳ Actualisation...');
+			document.documentElement.lang = 'en';
+		});
+
+		it.each([
+			'{"unknown":"Message"}',
+			'{"indicator-message":""}',
+			'{"indicator-message":{"en":"Message"}}',
+			'{"indicator-message":null}',
+			'[]',
+			'{invalid',
+		])(
+			'logs invalid shared configuration and preserves the last working message: %s',
+			(text) => {
+				const script = shared({ 'indicator-message': 'Working pull' });
+				element.refreshMessages();
+				const error = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				script.textContent = text;
+				expect(element.refreshMessages()).toBe(false);
+				expect(error).toHaveBeenCalled();
+				expect(element._indicatorTextEl.textContent).toBe(
+					'Working pull',
+				);
+				script.textContent = '{"indicator-message":"Recovered pull"}';
+				expect(element.refreshMessages()).toBe(true);
+				element.indicatorMessage = ' ';
+				expect(element._indicatorTextEl.textContent).toBe(
+					'Recovered pull',
+				);
+				expect(error).toHaveBeenCalledTimes(2);
+			},
+		);
+
+		it.each(['duplicate', 'src', 'scope', 'type', 'element'])(
+			'rejects invalid configuration script shape: %s',
+			(shape) => {
+				const script = shared({ 'indicator-message': 'Shared pull' });
+				if (shape === 'duplicate')
+					document.body.append(script.cloneNode(true));
+				if (shape === 'src')
+					script.setAttribute('src', '/messages.json');
+				if (shape === 'scope')
+					script.setAttribute('data-pull-to-refresh-config', 'named');
+				if (shape === 'type') script.type = 'text/plain';
+				if (shape === 'element') {
+					const replacement = document.createElement('div');
+					replacement.setAttribute('data-pull-to-refresh-config', '');
+					script.replaceWith(replacement);
+				}
+				const error = vi
+					.spyOn(console, 'error')
+					.mockImplementation(() => {});
+				expect(element.refreshMessages()).toBe(false);
+				expect(error).toHaveBeenCalled();
+			},
+		);
+	});
+
 	describe('Attributes', () => {
 		it('should have default threshold of 80', () => {
 			expect(element.threshold).toBe(80);

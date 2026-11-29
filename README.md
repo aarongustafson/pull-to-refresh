@@ -163,31 +163,46 @@ isn’t a success signal.
 
 ## Attributes and properties
 
-Properties reflect their corresponding attributes. Pre-upgrade property
+Property setters reflect their corresponding attributes. Pre-upgrade property
 assignments are preserved.
 
-| Attribute           | Property           | Default           | Behavior                                                                                                                                                                |
-| ------------------- | ------------------ | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `threshold`         | `threshold`        | `80`              | Pull distance in pixels. Invalid or negative values remove the attribute and restore the default. Attribute reads use integer parsing; the setter rounds valid numbers. |
-| `indicator-text`    | `indicatorText`    | Localized         | Message while pulling. A nonempty override takes precedence over translations.                                                                                          |
-| `release-text`      | `releaseText`      | Localized         | Message beyond the threshold.                                                                                                                                           |
-| `refreshing-text`   | `refreshingText`   | Localized         | Message while the interaction is refreshing.                                                                                                                            |
-| `lang`              | `lang`             | Inherited or `en` | Language used to select indicator messages.                                                                                                                             |
-| `disabled`          | `disabled`         | `false`           | Boolean attribute; presence disables gesture listeners.                                                                                                                 |
-| `disable-selection` | `disableSelection` | `false`           | Boolean attribute; presence suppresses selection during a confirmed pull.                                                                                               |
+| Attribute            | Property            | Default           | Behavior                                                                                                                                                                |
+| -------------------- | ------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `threshold`          | `threshold`         | `80`              | Pull distance in pixels. Invalid or negative values remove the attribute and restore the default. Attribute reads use integer parsing; the setter rounds valid numbers. |
+| `indicator-message`  | `indicatorMessage`  | `null`            | Authored message while pulling; a nonempty value overrides other sources.                                                                                               |
+| `release-message`    | `releaseMessage`    | `null`            | Authored message beyond the threshold.                                                                                                                                  |
+| `refreshing-message` | `refreshingMessage` | `null`            | Authored message while the interaction is refreshing.                                                                                                                   |
+| `indicator-text`     | `indicatorText`     | Localized         | Deprecated override while pulling; retained for migration.                                                                                                              |
+| `release-text`       | `releaseText`       | Localized         | Deprecated override beyond the threshold; retained for migration.                                                                                                       |
+| `refreshing-text`    | `refreshingText`    | Localized         | Deprecated override while refreshing; retained for migration.                                                                                                           |
+| `lang`               | `lang`              | Inherited or `en` | Language used to select indicator messages.                                                                                                                             |
+| `disabled`           | `disabled`          | `false`           | Boolean attribute; presence disables gesture listeners.                                                                                                                 |
+| `disable-selection`  | `disableSelection`  | `false`           | Boolean attribute; presence suppresses selection during a confirmed pull.                                                                                               |
 
-Set text properties to `null` or `undefined` to remove an override. Empty text
-attributes also fall back to the translation. Set `threshold` to `null`,
+The new message properties return the authored attribute value (`string | null`),
+not the resolved message. Assigning a string reflects it to the attribute;
+assigning `null` or `undefined` removes it. Supply nonempty, complete literal
+strings. The component doesn’t interpolate tokens or insert data into messages;
+any braces remain literal text.
+Empty or whitespace-only message values are invalid; remove the attribute to
+use the next source.
+
+The legacy `indicatorText`, `releaseText`, and `refreshingText` getters return
+the resolved, last-working effective messages, not their authored attributes.
+Invalid configuration leaves those returned messages unchanged.
+Set legacy text properties to `null` or `undefined` to remove an override.
+Empty legacy text attributes also fall through. Set `threshold` to `null`,
 `undefined`, or `''` to restore its default.
 See [Localization](#localization-i18n) for message precedence and language selection.
 
 ## Methods and events
 
-| Method                                                    | Behavior                                                                                                                                                    |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `triggerRefresh()`                                        | Starts a refresh and dispatches `ptr:refresh`, unless `isRefreshing` is already true. Works independently of `disabled`; doesn’t wait for application work. |
-| `completeRefresh()`                                       | Ends the interaction, resets the indicator, clears the completion timer, and dispatches `ptr:refresh-complete`.                                             |
-| `PullToRefreshElement.registerTranslations(translations)` | Adds or replaces language entries for indicator messages.                                                                                                   |
+| Method                                                    | Behavior                                                                                                                                                                                    |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `triggerRefresh()`                                        | Starts a refresh and dispatches `ptr:refresh`, unless `isRefreshing` is already true. Works independently of `disabled`; doesn’t wait for application work.                                 |
+| `completeRefresh()`                                       | Ends the interaction, resets the indicator, clears the completion timer, and dispatches `ptr:refresh-complete`.                                                                             |
+| `refreshMessages(): boolean`                              | Rereads shared configuration and resolves messages for this connected instance. Returns `false` when disconnected or when configuration is invalid. See [Localization](#localization-i18n). |
+| `PullToRefreshElement.registerTranslations(translations)` | Deprecated. Adds or replaces whole base-language entries for indicator messages.                                                                                                            |
 
 `isRefreshing` reports component interaction state, not application loading or
 success. Don’t use it as your only guard for work lasting longer than two seconds.
@@ -204,28 +219,81 @@ All these events bubble and cross shadow boundaries:
 
 ## Localization (i18n)
 
-Use text attributes to match your application’s vocabulary before adding
+Use message attributes to match your application’s vocabulary before adding
 translations:
 
 ```html
 <pull-to-refresh
-  indicator-text="↓ Pull to check for updates"
-  release-text="↻ Release to check"
-  refreshing-text="⏳ Checking for updates..."
+  indicator-message="↓ Pull to check for updates"
+  release-message="↻ Release to check"
+  refreshing-message="⏳ Checking for updates..."
 >
   <!-- Your content and native Refresh form -->
 </pull-to-refresh>
 ```
 
-Language selection uses the element’s nonempty `lang`, its nearest `[lang]`
-ancestor, the document language, and then `en`. The component resolves inherited
+### Shared document defaults
+
+Add one inline JSON script before the components connect to share messages
+throughout that document:
+
+```html
+<script type="application/json" data-pull-to-refresh-config>
+  {
+    "indicator-message": "↓ Pull to check for updates",
+    "release-message": "↻ Release to check",
+    "refreshing-message": "⏳ Checking for updates..."
+  }
+</script>
+```
+
+Keep the `data-pull-to-refresh-config` marker empty. The JSON must be an object
+containing only `indicator-message`, `release-message`, and
+`refreshing-message`; each supplied value
+must be a nonempty string. You can omit keys to use the fallback for those
+messages. Don’t add language dictionaries, scopes, a `src`, or multiple
+configuration scripts. Shared defaults apply regardless of an instance’s
+language; each embedded document needs its own configuration.
+
+The component resolves each message separately, in this order:
+
+1. An instance `*-message` attribute containing a valid message
+2. A nonempty legacy instance `*-text` attribute
+3. A shared document JSON string
+4. A registered base-language key
+5. A bundled base-language key
+6. The English message
+
+After changing the JSON, call `component.refreshMessages()` on each connected
+instance that needs the new messages. The method returns `true` on success.
+It returns `false` when the instance is disconnected. Invalid configuration
+also returns `false`, reports the failure with `console.error`, and retains the
+last valid messages. Correct the configuration and call it again to recover.
+It doesn’t start or complete a refresh, dispatch events, move focus, or change
+interaction state.
+
+### Language fallback and legacy migration
+
+Language selection uses the first nonempty value from the element’s `lang`,
+`closest('[lang]')`, the document language, and then `en`. The closest match
+includes the element itself: an empty `lang` on the element or its nearest
+matching ancestor falls through to the document language, not a more distant
+ancestor. The component resolves inherited
 language when it connects; changing an ancestor’s language alone doesn’t update
-an already connected indicator. Changing the element’s `lang` does.
+an already connected indicator. Changing the element’s `lang` or calling
+`refreshMessages()` resolves the language again.
 Regional codes such as `es-MX` use their base language. Unknown codes fall back
 to English. See [translations.json](./translations.json) for the built-in
 messages and supported codes.
 
-Register shared vocabulary or translations before the elements connect:
+The built-in catalogs, `registerTranslations()`, and the existing `*-text`
+attributes and properties are deprecated but retained. They emit no deprecation
+warnings; removal is reserved for a future major version. For new code, use
+instance messages and shared document defaults. Rename `indicator-text`,
+`release-text`, and `refreshing-text` to their `*-message` equivalents, keeping
+the complete strings.
+
+If you still use registered catalogs, register them before the elements connect:
 
 ```javascript
 import { PullToRefreshElement } from '@aarongustafson/pull-to-refresh';
@@ -241,15 +309,16 @@ PullToRefreshElement.registerTranslations({
 customElements.define('pull-to-refresh', PullToRefreshElement);
 ```
 
-Registration replaces whole language entries, so supply all three keys:
-`indicator`, `release`, and `refreshing`. Register base codes such as `pt`, not
-`pt-BR`, because lookup uses the base code. Per-instance text attributes take
-precedence. Registration alone doesn’t redraw connected indicators.
+Registration replaces whole base-language entries; it doesn’t merge a new
+entry with the previously registered one. A missing key falls back to the
+bundled base-language key, then English. Register base codes such as `pt`, not
+`pt-BR`, because lookup uses the base code. Registration alone doesn’t redraw
+connected indicators; call `refreshMessages()` after registering to update them.
 
 Only the indicator messages are translated by the component. Authors translate
 content, buttons, loading messages, errors, and retry instructions. The
-[Spanish, French, and Japanese demos](./demo/index.html#localization) inherit
-their language from each embedded document’s `<html lang>`.
+[Spanish, French, and Japanese demos](./demo/index.html#localization) show
+authored instance messages and shared defaults in embedded documents.
 
 ## Styling
 
