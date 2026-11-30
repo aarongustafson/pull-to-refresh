@@ -78,8 +78,8 @@ function sharedMessages(document) {
  * @cssprop --ptr-transition-duration - Duration of indicator transitions (default: 0.2s)
  */
 export class PullToRefreshElement extends HTMLElement {
-	#messages = { ...defaultTranslations.en };
 	#pullIndicatorHeight = 0;
+	#messages = { ...defaultTranslations.en };
 
 	/** @deprecated Prefer authored instance/shared messages. Removal is reserved for a future major release. */
 	static customTranslations = {};

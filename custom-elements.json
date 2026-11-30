@@ -13,13 +13,6 @@
 					"members": [
 						{
 							"kind": "field",
-							"name": "indicatorHeight",
-							"readonly": true,
-							"type": { "text": "number" },
-							"description": "Current rendered indicator height in CSS pixels, or zero without layout. Gesture positioning separately caches untransformed layout height once per pull to avoid scaled-ancestor offset errors; resting positioning follows CSS height automatically."
-						},
-						{
-							"kind": "field",
 							"name": "customTranslations",
 							"static": true,
 							"type": {
@@ -67,6 +60,13 @@
 							"default": "80",
 							"description": "Distance in pixels to trigger refresh",
 							"attribute": "threshold"
+						},
+						{
+							"kind": "field",
+							"name": "indicatorHeight",
+							"readonly": true,
+							"type": { "text": "number" },
+							"description": "Current rendered indicator height in CSS pixels, or zero without layout. Gesture positioning separately caches untransformed layout height once per pull to avoid scaled-ancestor offset errors; resting positioning follows CSS height automatically."
 						},
 						{
 							"kind": "field",
