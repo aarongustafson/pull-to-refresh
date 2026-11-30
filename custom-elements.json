@@ -168,37 +168,37 @@
 						{
 							"name": "ptr:pull-start",
 							"type": {
-								"text": "CustomEvent"
+								"text": "CustomEvent<null>"
 							},
-							"description": "Fired when pull gesture starts"
+							"description": "Dispatched synchronously on the host once downward movement greater than 5 CSS pixels confirms a pull, before that move updates the indicator. detail is null. Bubbles and composed; not cancelable. Existing ptr:* names are retained without aliases."
 						},
 						{
 							"name": "ptr:pull-move",
 							"type": {
-								"text": "CustomEvent"
+								"text": "CustomEvent<PullToRefreshPullMoveDetail>"
 							},
-							"description": "Fired during pull gesture, contains { distance } in detail"
+							"description": "Dispatched synchronously on the host after each confirmed positive-distance move updates indicator position/text. detail.distance is a number snapshot in CSS pixels. Bubbles and composed; not cancelable."
 						},
 						{
 							"name": "ptr:pull-end",
 							"type": {
-								"text": "CustomEvent"
+								"text": "CustomEvent<null>"
 							},
-							"description": "Fired when pull gesture ends"
+							"description": "Dispatched synchronously on the host when an active pointer ends or is canceled, including unconfirmed/below-threshold pulls. isPulling is false; refresh/reset and distance cleanup follow. detail is null. Bubbles and composed; not cancelable."
 						},
 						{
 							"name": "ptr:refresh",
 							"type": {
-								"text": "CustomEvent"
+								"text": "CustomEvent<PullToRefreshRefreshDetail>"
 							},
-							"description": "Fired when refresh is triggered"
+							"description": "Dispatched synchronously on the host after a gesture or command sets refreshing state and updates indicator text. detail.complete: () => void ends the interaction; it does not report application success. Bubbles and composed; not cancelable."
 						},
 						{
 							"name": "ptr:refresh-complete",
 							"type": {
-								"text": "CustomEvent"
+								"text": "CustomEvent<null>"
 							},
-							"description": "Fired when refresh completes"
+							"description": "Dispatched synchronously on the host after explicit/automatic completion sets refreshing false and resets the indicator. Not a data-success notification. detail is null. Bubbles and composed; not cancelable."
 						}
 					],
 					"attributes": [

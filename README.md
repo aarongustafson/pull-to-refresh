@@ -238,15 +238,29 @@ additional supported state APIs.
 | `refreshMessages(): boolean`                              | Rereads shared configuration and resolves messages for this connected instance. Returns `false` when disconnected or when configuration is invalid. See [Localization](#localization-i18n).     |
 | `PullToRefreshElement.registerTranslations(translations)` | Deprecated. Adds or replaces whole base-language entries for indicator messages.                                                                                                                |
 
-All these events bubble and cross shadow boundaries:
+The established `ptr:*` namespace is retained for compatibility. There are no
+`pull-to-refresh:*` aliases, so one action doesn’t notify two sets of listeners.
+Alternate registration tags use the same event names.
 
-| Event                  | Detail                   | When it fires                                          |
-| ---------------------- | ------------------------ | ------------------------------------------------------ |
-| `ptr:pull-start`       | No detail payload        | Downward movement confirms a pull.                     |
-| `ptr:pull-move`        | `{ distance: number }`   | A confirmed downward pull moves.                       |
-| `ptr:pull-end`         | No detail payload        | An active pull ends, even below the threshold.         |
-| `ptr:refresh`          | `{ complete: Function }` | A gesture or `triggerRefresh()` starts a refresh.      |
-| `ptr:refresh-complete` | No detail payload        | Explicit or automatic completion ends the interaction. |
+All five events are dispatched synchronously on the host with `bubbles: true`,
+`composed: true`, and `cancelable: false`. They support delegation across an
+enclosing shadow root. `preventDefault()` does not stop a pull or refresh.
+Initialization and message/configuration changes do not emit these events.
+
+| Event                  | Detail                     | Timing and frequency                                                                                                                                                           |
+| ---------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ptr:pull-start`       | `null`                     | Once when downward movement greater than 5 pixels confirms a pull, before that move updates the indicator.                                                                     |
+| `ptr:pull-move`        | `{ distance: number }`     | On each confirmed positive-distance move, after indicator position and text update. Distance is a snapshot in CSS pixels, not a live state object.                             |
+| `ptr:pull-end`         | `null`                     | When an active pointer ends or is canceled, even if the pull was unconfirmed or below threshold. Pulling is already false; refresh/reset and distance cleanup follow dispatch. |
+| `ptr:refresh`          | `{ complete: () => void }` | A gesture or `triggerRefresh()` starts an interaction, after refreshing state and indicator text update. See [completion behavior](#behavior-and-completion).                  |
+| `ptr:refresh-complete` | `null`                     | Explicit or automatic completion, after refreshing state is false and the indicator has reset. This is not a data-success notification.                                        |
+
+TypeScript infers event details for `addEventListener()` and
+`removeEventListener()`, including when importing only `define.js`. The exported
+`PullToRefreshEventMap`, `PullToRefreshPullMoveDetail`, and
+`PullToRefreshRefreshDetail` types describe the same contract. Native events
+such as `keydown` retain their usual types; application-defined event names
+remain supported.
 
 `indicatorHeight` returns the indicator’s current rendered height in CSS pixels
 (zero before rendering or when it has no layout). Gesture positioning measures
