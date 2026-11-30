@@ -217,6 +217,13 @@ All these events bubble and cross shadow boundaries:
 | `ptr:refresh`          | `{ complete: Function }` | A gesture or `triggerRefresh()` starts a refresh.      |
 | `ptr:refresh-complete` | No detail payload        | Explicit or automatic completion ends the interaction. |
 
+`indicatorHeight` returns the indicator’s current rendered height in CSS pixels
+(zero before rendering or when it has no layout). Gesture positioning measures
+its untransformed layout height once at the start of each pull, not on every
+move, so scaled ancestors don’t distort local CSS offsets. Height changes during a
+pull apply to the next gesture; the resting position follows its CSS height
+automatically, including font-size changes.
+
 ## Localization (i18n)
 
 Use message attributes to match your application’s vocabulary before adding
@@ -325,13 +332,13 @@ authored instance messages and shared defaults in embedded documents.
 
 ## Styling
 
-| Custom property             | Default      | Purpose                                                                        |
-| --------------------------- | ------------ | ------------------------------------------------------------------------------ |
-| `--ptr-indicator-height`    | `3.125rem`   | Indicator area height. Gesture positioning still uses a fixed 50-pixel height. |
-| `--ptr-indicator-bg`        | `ButtonFace` | Indicator background.                                                          |
-| `--ptr-indicator-color`     | `ButtonText` | Indicator foreground.                                                          |
-| `--ptr-indicator-font-size` | `0.875rem`   | Indicator text size.                                                           |
-| `--ptr-transition-duration` | `0.2s`       | Indicator transition duration.                                                 |
+| Custom property             | Default      | Purpose                                                       |
+| --------------------------- | ------------ | ------------------------------------------------------------- |
+| `--ptr-indicator-height`    | `3.125rem`   | Indicator area height, measured at the start of each gesture. |
+| `--ptr-indicator-bg`        | `ButtonFace` | Indicator background.                                         |
+| `--ptr-indicator-color`     | `ButtonText` | Indicator foreground.                                         |
+| `--ptr-indicator-font-size` | `0.875rem`   | Indicator text size.                                          |
+| `--ptr-transition-duration` | `0.2s`       | Indicator transition duration.                                |
 
 Set foreground and background together:
 
