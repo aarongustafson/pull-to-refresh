@@ -367,6 +367,7 @@ export class PullToRefreshElement extends HTMLElement {
 			this.isPulling = true;
 			this.isPullingConfirmed = false;
 			this.startY = e.clientY;
+			this.currentY = 0;
 		}
 	}
 
@@ -398,6 +399,7 @@ export class PullToRefreshElement extends HTMLElement {
 							composed: true,
 						}),
 					);
+					if (!this.isConnected || !this.isPulling) return;
 				}
 			} else {
 				// Not enough movement yet
@@ -452,6 +454,7 @@ export class PullToRefreshElement extends HTMLElement {
 				composed: true,
 			}),
 		);
+		if (!this.isConnected) return;
 
 		// Only trigger refresh if pulled down (positive currentY) past threshold
 		if (this.currentY > 0 && this.currentY > this.threshold) {

@@ -105,6 +105,32 @@ describe('refresh completion ownership', () => {
 		expect(completed).toHaveBeenCalledTimes(1);
 	});
 
+	it.each(['ptr:pull-start', 'ptr:pull-end'])(
+		'does not resume canceled gesture work after removal during %s',
+		(name) => {
+			element.addEventListener(name, () => element.remove(), {
+				once: true,
+			});
+			element.handleStart(
+				new PointerEvent('pointerdown', { clientY: 0 }),
+			);
+			element.handleMove(
+				new PointerEvent('pointermove', { clientY: 100 }),
+			);
+			if (element.isConnected) element.handleEnd();
+			expect(element.isConnected).toBe(false);
+			expect(element.currentY).toBe(0);
+			expect(vi.getTimerCount()).toBe(0);
+			document.body.append(element);
+			element.handleStart(
+				new PointerEvent('pointerdown', { clientY: 0 }),
+			);
+			element.handleEnd();
+			expect(callbacks).toHaveLength(0);
+			expect(completed).not.toHaveBeenCalled();
+		},
+	);
+
 	it('validates timeout configuration and replays pre-definition properties', () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 		element.refreshTimeout = 25;
