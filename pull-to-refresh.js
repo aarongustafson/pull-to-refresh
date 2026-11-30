@@ -80,6 +80,7 @@ function sharedMessages(document) {
 export class PullToRefreshElement extends HTMLElement {
 	#pullIndicatorHeight = 0;
 	#messages = { ...defaultTranslations.en };
+	#refreshAction = null;
 
 	/** @deprecated Prefer authored instance/shared messages. Removal is reserved for a future major release. */
 	static customTranslations = {};
@@ -95,6 +96,7 @@ export class PullToRefreshElement extends HTMLElement {
 	static get observedAttributes() {
 		return [
 			'threshold',
+			'refresh-timeout',
 			'indicator-text',
 			'release-text',
 			'refreshing-text',
@@ -142,6 +144,7 @@ export class PullToRefreshElement extends HTMLElement {
 
 	connectedCallback() {
 		this.__upgradeProperty('threshold');
+		this.__upgradeProperty('refreshTimeout');
 		this.__upgradeProperty('indicatorText');
 		this.__upgradeProperty('releaseText');
 		this.__upgradeProperty('refreshingText');
@@ -162,6 +165,13 @@ export class PullToRefreshElement extends HTMLElement {
 		this.removeEventListeners();
 		this.__clearRefreshTimeout();
 		this.__clearAriaLiveResetTimeout();
+		this.#refreshAction = null;
+		this.isRefreshing = false;
+		this.isPulling = false;
+		this.isPullingConfirmed = false;
+		this.currentY = 0;
+		this.startY = 0;
+		this.removeAttribute('pulling');
 	}
 
 	attributeChangedCallback(name, oldValue, newValue) {
@@ -170,6 +180,20 @@ export class PullToRefreshElement extends HTMLElement {
 		}
 
 		switch (name) {
+			case 'refresh-timeout':
+				if (
+					newValue !== null &&
+					(newValue.trim() === '' ||
+						!Number.isInteger(Number(newValue)) ||
+						Number(newValue) < 0 ||
+						Number(newValue) > 2147483647)
+				) {
+					console.error(
+						'pull-to-refresh: refresh-timeout must be an integer from 0 to 2147483647 milliseconds.',
+					);
+					this.removeAttribute('refresh-timeout');
+				}
+				break;
 			case 'lang':
 			case 'indicator-text':
 			case 'release-text':
@@ -343,6 +367,7 @@ export class PullToRefreshElement extends HTMLElement {
 			this.isPulling = true;
 			this.isPullingConfirmed = false;
 			this.startY = e.clientY;
+			this.currentY = 0;
 		}
 	}
 
@@ -374,6 +399,7 @@ export class PullToRefreshElement extends HTMLElement {
 							composed: true,
 						}),
 					);
+					if (!this.isConnected || !this.isPulling) return;
 				}
 			} else {
 				// Not enough movement yet
@@ -428,6 +454,7 @@ export class PullToRefreshElement extends HTMLElement {
 				composed: true,
 			}),
 		);
+		if (!this.isConnected) return;
 
 		// Only trigger refresh if pulled down (positive currentY) past threshold
 		if (this.currentY > 0 && this.currentY > this.threshold) {
@@ -447,9 +474,12 @@ export class PullToRefreshElement extends HTMLElement {
 	}
 
 	async triggerRefresh() {
-		if (this.isRefreshing) {
+		if (!this.isConnected || this.isRefreshing) {
 			return;
 		}
+		const action = {};
+		const timeout = this.refreshTimeout;
+		this.#refreshAction = action;
 		this.isRefreshing = true;
 		this.__updateIndicatorTextForState();
 		if (this._indicator) {
@@ -460,21 +490,27 @@ export class PullToRefreshElement extends HTMLElement {
 			bubbles: true,
 			composed: true,
 			detail: {
-				complete: () => this.completeRefresh(),
+				complete: () => this.__completeRefresh(action),
 			},
 		});
 
 		this.dispatchEvent(refreshEvent);
 
-		// If no listener calls complete(), auto-complete after a delay
-		this.__refreshTimeoutId = setTimeout(() => {
-			if (this.isRefreshing) {
-				this.completeRefresh();
-			}
-		}, 2000);
+		if (timeout > 0 && this.#refreshAction === action) {
+			this.__refreshTimeoutId = setTimeout(
+				() => this.__completeRefresh(action),
+				timeout,
+			);
+		}
 	}
 
 	completeRefresh() {
+		this.__completeRefresh(this.#refreshAction);
+	}
+
+	__completeRefresh(action) {
+		if (action === null || this.#refreshAction !== action) return;
+		this.#refreshAction = null;
 		this.isRefreshing = false;
 		this.resetIndicator();
 		this.__clearRefreshTimeout();
@@ -520,6 +556,24 @@ export class PullToRefreshElement extends HTMLElement {
 		const attrValue = this.getAttribute('threshold');
 		const parsed = parseInt(attrValue ?? '', 10);
 		return Number.isFinite(parsed) ? parsed : 80;
+	}
+
+	/** Automatic completion delay in milliseconds; zero requires explicit completion. */
+	get refreshTimeout() {
+		return Number(this.getAttribute('refresh-timeout') ?? 2000);
+	}
+
+	set refreshTimeout(value) {
+		if (value === null || value === undefined) {
+			this.removeAttribute('refresh-timeout');
+			return;
+		}
+		if (!Number.isInteger(value) || value < 0 || value > 2147483647) {
+			throw new RangeError(
+				'refreshTimeout must be an integer from 0 to 2147483647 milliseconds.',
+			);
+		}
+		this.setAttribute('refresh-timeout', String(value));
 	}
 
 	set threshold(value) {

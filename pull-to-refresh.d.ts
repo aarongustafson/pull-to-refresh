@@ -26,6 +26,8 @@ export declare class PullToRefreshElement extends HTMLElement {
 	): void;
 
 	threshold: number;
+	get refreshTimeout(): number;
+	set refreshTimeout(value: number | null | undefined);
 	get indicatorMessage(): string | null;
 	set indicatorMessage(value: string | null | undefined);
 	get releaseMessage(): string | null;
