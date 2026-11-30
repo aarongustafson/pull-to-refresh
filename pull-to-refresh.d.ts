@@ -46,6 +46,8 @@ export declare class PullToRefreshElement extends HTMLElement {
 	disabled: boolean;
 	disableSelection: boolean;
 	readonly indicatorHeight: number;
+	/** Component interaction only, not application loading or success. Observe; use commands to transition. */
+	readonly isRefreshing: boolean;
 
 	triggerRefresh(): Promise<void>;
 	completeRefresh(): void;

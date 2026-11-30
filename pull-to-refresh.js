@@ -116,6 +116,7 @@ export class PullToRefreshElement extends HTMLElement {
 		this.currentY = 0;
 		this.isPulling = false;
 		this.isPullingConfirmed = false;
+		/** Component interaction state. Observe only; transition through refresh commands. */
 		this.isRefreshing = false;
 		this.__listenersAttached = false;
 		this.__refreshTimeoutId = null;
