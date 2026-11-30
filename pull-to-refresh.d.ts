@@ -17,6 +17,23 @@ export interface PullToRefreshRefreshDetail {
 
 export type PullToRefreshRefreshEvent = CustomEvent<PullToRefreshRefreshDetail>;
 
+export interface PullToRefreshPullMoveDetail {
+	/** Pull distance in CSS pixels, captured when this event was dispatched. */
+	distance: number;
+}
+
+export type PullToRefreshPullMoveEvent =
+	CustomEvent<PullToRefreshPullMoveDetail>;
+
+/** Established event names are retained; no component-name aliases are emitted. */
+export interface PullToRefreshEventMap extends HTMLElementEventMap {
+	'ptr:pull-start': CustomEvent<null>;
+	'ptr:pull-move': PullToRefreshPullMoveEvent;
+	'ptr:pull-end': CustomEvent<null>;
+	'ptr:refresh': PullToRefreshRefreshEvent;
+	'ptr:refresh-complete': CustomEvent<null>;
+}
+
 export declare class PullToRefreshElement extends HTMLElement {
 	/** @deprecated Prefer authored instance/shared messages. */
 	static customTranslations: Record<string, PullToRefreshTranslationSet>;
@@ -49,6 +66,33 @@ export declare class PullToRefreshElement extends HTMLElement {
 	completeRefresh(): void;
 	/** Reread messages/language without starting an action; false if disconnected or invalid. */
 	refreshMessages(): boolean;
+
+	addEventListener<K extends keyof PullToRefreshEventMap>(
+		type: K,
+		listener: (
+			this: PullToRefreshElement,
+			event: PullToRefreshEventMap[K],
+		) => unknown,
+		options?: boolean | AddEventListenerOptions,
+	): void;
+	addEventListener(
+		type: string,
+		listener: EventListenerOrEventListenerObject | null,
+		options?: boolean | AddEventListenerOptions,
+	): void;
+	removeEventListener<K extends keyof PullToRefreshEventMap>(
+		type: K,
+		listener: (
+			this: PullToRefreshElement,
+			event: PullToRefreshEventMap[K],
+		) => unknown,
+		options?: boolean | EventListenerOptions,
+	): void;
+	removeEventListener(
+		type: string,
+		listener: EventListenerOrEventListenerObject | null,
+		options?: boolean | EventListenerOptions,
+	): void;
 }
 
 declare global {
