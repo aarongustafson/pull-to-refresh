@@ -78,6 +78,7 @@ function sharedMessages(document) {
  * @cssprop --ptr-transition-duration - Duration of indicator transitions (default: 0.2s)
  */
 export class PullToRefreshElement extends HTMLElement {
+	#pullIndicatorHeight = 0;
 	#messages = { ...defaultTranslations.en };
 
 	/** @deprecated Prefer authored instance/shared messages. Removal is reserved for a future major release. */
@@ -338,6 +339,7 @@ export class PullToRefreshElement extends HTMLElement {
 			!this.isRefreshing &&
 			!this.disabled
 		) {
+			this.#pullIndicatorHeight = this._indicator?.offsetHeight ?? 0;
 			this.isPulling = true;
 			this.isPullingConfirmed = false;
 			this.startY = e.clientY;
@@ -386,7 +388,7 @@ export class PullToRefreshElement extends HTMLElement {
 				e.preventDefault(); // Prevent scroll bounce
 			}
 
-			const indicatorHeight = this.indicatorHeight;
+			const indicatorHeight = this.#pullIndicatorHeight;
 			const translateY = Math.min(
 				this.currentY - indicatorHeight,
 				indicatorHeight,
@@ -491,7 +493,7 @@ export class PullToRefreshElement extends HTMLElement {
 		// Temporarily disable announcements during reset
 		this._indicator.setAttribute('aria-live', 'off');
 
-		this._indicator.style.transform = `translateY(${-this.indicatorHeight}px)`;
+		this._indicator.style.transform = 'translateY(-100%)';
 		this._indicator.classList.remove('active');
 		this.__updateIndicatorTextForState();
 
@@ -623,9 +625,8 @@ export class PullToRefreshElement extends HTMLElement {
 		}
 	}
 
-	// eslint-disable-next-line class-methods-use-this
 	get indicatorHeight() {
-		return 50; // 3.125rem in pixels (assuming 16px base)
+		return this._indicator?.getBoundingClientRect().height ?? 0;
 	}
 
 	static styles = `
@@ -660,7 +661,7 @@ export class PullToRefreshElement extends HTMLElement {
 			background: var(--ptr-indicator-bg, ButtonFace);
 			color: var(--ptr-indicator-color, ButtonText);
 			font-size: var(--ptr-indicator-font-size, 0.875rem);
-			transform: translateY(-3.125rem);
+			transform: translateY(-100%);
 			transition: transform var(--ptr-transition-duration, 0.2s) ease;
 			z-index: 1000;
 			user-select: none;

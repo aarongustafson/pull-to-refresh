@@ -321,6 +321,29 @@ describe('PullToRefreshElement', () => {
 	});
 
 	describe('Properties', () => {
+		it('measures indicator height once per gesture, not on every move', () => {
+			const indicator =
+				element.shadowRoot.querySelector('.ptr-indicator');
+			const measure = vi
+				.spyOn(indicator, 'offsetHeight', 'get')
+				.mockReturnValue(96);
+			try {
+				element.handleStart(
+					new PointerEvent('pointerdown', { clientY: 0 }),
+				);
+				element.handleMove(
+					new PointerEvent('pointermove', { clientY: 60 }),
+				);
+				element.handleMove(
+					new PointerEvent('pointermove', { clientY: 70 }),
+				);
+				expect(indicator.style.transform).toBe('translateY(-26px)');
+				expect(measure).toHaveBeenCalledTimes(1);
+			} finally {
+				measure.mockRestore();
+			}
+		});
+
 		it('should set threshold via property', () => {
 			element.threshold = 100;
 			expect(element.getAttribute('threshold')).toBe('100');
