@@ -13,6 +13,23 @@
 					"members": [
 						{
 							"kind": "field",
+							"name": "isRefreshing",
+							"readonly": true,
+							"type": { "text": "boolean" },
+							"default": "false",
+							"description": "Observation-only public interaction state (readonly in TypeScript; legacy runtime writability retained). False before connection and while pulling; true before ptr:refresh dispatch; false before ptr:refresh-complete or on disconnect. Not application loading, progress, or success. Use triggerRefresh()/completeRefresh() or the event completion callback to transition."
+						},
+						{
+							"kind": "field",
+							"name": "refreshTimeout",
+							"type": { "text": "number" },
+							"default": "2000",
+							"attribute": "refresh-timeout",
+							"reflects": true,
+							"description": "Automatic completion delay in integer milliseconds (0–2147483647); zero requires explicit completion. Captured before each refresh event; changes affect the next action. Nullish assignment restores the default; invalid property values throw RangeError."
+						},
+						{
+							"kind": "field",
 							"name": "customTranslations",
 							"static": true,
 							"type": {
@@ -137,12 +154,14 @@
 						{
 							"kind": "method",
 							"name": "triggerRefresh",
-							"description": "Manually trigger a refresh action"
+							"description": "Start a connected, idle interaction and dispatch ptr:refresh. The returned promise does not await application work. Automatic completion uses the timeout captured before dispatch.",
+							"return": { "type": { "text": "Promise<void>" } }
 						},
 						{
 							"kind": "method",
 							"name": "completeRefresh",
-							"description": "Complete the refresh action and reset the indicator"
+							"description": "Complete the current action once, reset the indicator, clear its timer, and emit ptr:refresh-complete. A no-op when idle. Event detail.complete callbacks can only complete their original action.",
+							"return": { "type": { "text": "void" } }
 						}
 					],
 					"events": [
@@ -183,6 +202,13 @@
 						}
 					],
 					"attributes": [
+						{
+							"name": "refresh-timeout",
+							"fieldName": "refreshTimeout",
+							"type": { "text": "number" },
+							"default": "2000",
+							"description": "Automatic completion delay in integer milliseconds (0–2147483647); zero opts into explicit completion. Invalid attributes log an error and are removed, restoring 2000. Changes affect the next action."
+						},
 						{
 							"name": "indicator-message",
 							"type": { "text": "string" },

@@ -145,21 +145,29 @@ untrusted text. Report failures visibly and provide a retry action.
   selection styling. Removing `disable-selection` also removes `pulling`.
 - Without upgrade, authored content and forms remain ordinary HTML.
 - On disconnect, the component removes its gesture/scroll listeners and
-  clears its completion and announcement timers. It doesn’t cancel your
-  application’s work or reset all interaction state. Cancel or guard your own
-  pending updates when removing the component.
+  clears its timers and interaction state. Pending completion callbacks become
+  inactive, without a completion event. It doesn’t cancel your application’s
+  work; cancel or guard your own pending updates when removing the component.
 
 Call `event.detail.complete()` in `finally` for both success and failure.
-`completeRefresh()` is the equivalent method. Both end the interaction and
-fire `ptr:refresh-complete`; neither means the data update succeeded.
+Each callback belongs to the action that supplied it. Repeated calls and
+callbacks from older actions do nothing. `completeRefresh()` instead completes
+whichever action is current. Either path ends that action and fires
+`ptr:refresh-complete` once; neither means the data update succeeded.
 
-The component schedules automatic completion **two seconds after dispatching
-`ptr:refresh`**, even when a listener is still working. That timer does not wait
+By default, the component schedules automatic completion **two seconds after
+dispatching `ptr:refresh`**, even when a listener is still working. That timer does not wait
 for a promise returned by your handler. `triggerRefresh()`’s returned promise
 also doesn’t await your work. Keep application loading and outcome messages
-separate from `ptr:refresh-complete`, and guard overlapping work. A later
-explicit completion fires another completion event. Calling completion again
-isn’t a success signal.
+separate from `ptr:refresh-complete`, and guard overlapping work.
+
+Set `refresh-timeout="0"` (or `component.refreshTimeout = 0`) to keep the
+interaction refreshing until explicit completion. Always call the event’s
+`complete()` callback in `finally`, and provide application-owned error and
+retry feedback. Removing the component also cancels its interaction, not the
+underlying request. A positive `refresh-timeout` sets a different delay in
+milliseconds. The component captures the delay before dispatching each refresh
+event; changes apply to the next action, not an already running one.
 
 ## Attributes and properties
 
@@ -169,6 +177,7 @@ assignments are preserved.
 | Attribute            | Property            | Default           | Behavior                                                                                                                                                                |
 | -------------------- | ------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `threshold`          | `threshold`         | `80`              | Pull distance in pixels. Invalid or negative values remove the attribute and restore the default. Attribute reads use integer parsing; the setter rounds valid numbers. |
+| `refresh-timeout`    | `refreshTimeout`    | `2000`            | Automatic completion delay in integer milliseconds, from 0 to 2147483647. Zero requires explicit completion. Changes affect the next action.                            |
 | `indicator-message`  | `indicatorMessage`  | `null`            | Authored message while pulling; a nonempty value overrides other sources.                                                                                               |
 | `release-message`    | `releaseMessage`    | `null`            | Authored message beyond the threshold.                                                                                                                                  |
 | `refreshing-message` | `refreshingMessage` | `null`            | Authored message while the interaction is refreshing.                                                                                                                   |
@@ -195,17 +204,39 @@ Empty legacy text attributes also fall through. Set `threshold` to `null`,
 `undefined`, or `''` to restore its default.
 See [Localization](#localization-i18n) for message precedence and language selection.
 
+`refreshTimeout` returns the effective numeric delay. Set it to `null` or
+`undefined` to restore the default. Invalid property assignments throw
+`RangeError` without changing the existing value. Invalid attributes, including
+empty values, log an error and are removed, restoring the default.
+
+## Interaction state
+
+`isRefreshing` is an observation-only boolean. It starts as `false`, including
+before connection, and stays false while pulling. An accepted refresh sets it
+to `true` before dispatching `ptr:refresh`. Completion sets it to `false` before
+`ptr:refresh-complete`; disconnect cancels the interaction and sets it to false
+without a completion event. Reconnecting starts idle.
+
+This state describes the component’s interaction, not your application’s
+loading, progress, failure, or success. With automatic completion enabled, it
+can become false while your request is still pending. Keep application state
+and error/retry feedback separate.
+
+TypeScript declares `isRefreshing` as `readonly`. The existing runtime field
+remains writable for compatibility, but assigning it bypasses timers, indicator
+updates, and events. Use `triggerRefresh()`, `completeRefresh()`, or the event’s
+completion callback instead. The existing `isPulling`, `isPullingConfirmed`,
+`currentY`, and `startY` fields remain untouched implementation details, not
+additional supported state APIs.
+
 ## Methods and events
 
-| Method                                                    | Behavior                                                                                                                                                                                    |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `triggerRefresh()`                                        | Starts a refresh and dispatches `ptr:refresh`, unless `isRefreshing` is already true. Works independently of `disabled`; doesn’t wait for application work.                                 |
-| `completeRefresh()`                                       | Ends the interaction, resets the indicator, clears the completion timer, and dispatches `ptr:refresh-complete`.                                                                             |
-| `refreshMessages(): boolean`                              | Rereads shared configuration and resolves messages for this connected instance. Returns `false` when disconnected or when configuration is invalid. See [Localization](#localization-i18n). |
-| `PullToRefreshElement.registerTranslations(translations)` | Deprecated. Adds or replaces whole base-language entries for indicator messages.                                                                                                            |
-
-`isRefreshing` reports component interaction state, not application loading or
-success. Don’t use it as your only guard for work lasting longer than two seconds.
+| Method                                                    | Behavior                                                                                                                                                                                        |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `triggerRefresh()`                                        | Starts a connected, idle interaction and dispatches `ptr:refresh`. Does nothing while disconnected or already refreshing. Works independently of `disabled`; doesn’t wait for application work. |
+| `completeRefresh()`                                       | Ends the current interaction once, resets the indicator, clears the timer, and dispatches `ptr:refresh-complete`. Does nothing when idle.                                                       |
+| `refreshMessages(): boolean`                              | Rereads shared configuration and resolves messages for this connected instance. Returns `false` when disconnected or when configuration is invalid. See [Localization](#localization-i18n).     |
+| `PullToRefreshElement.registerTranslations(translations)` | Deprecated. Adds or replaces whole base-language entries for indicator messages.                                                                                                                |
 
 The established `ptr:*` namespace is retained for compatibility. There are no
 `pull-to-refresh:*` aliases, so one action doesn’t notify two sets of listeners.

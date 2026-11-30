@@ -43,6 +43,8 @@ export declare class PullToRefreshElement extends HTMLElement {
 	): void;
 
 	threshold: number;
+	get refreshTimeout(): number;
+	set refreshTimeout(value: number | null | undefined);
 	get indicatorMessage(): string | null;
 	set indicatorMessage(value: string | null | undefined);
 	get releaseMessage(): string | null;
@@ -61,6 +63,8 @@ export declare class PullToRefreshElement extends HTMLElement {
 	disabled: boolean;
 	disableSelection: boolean;
 	readonly indicatorHeight: number;
+	/** Component interaction only, not application loading or success. Observe; use commands to transition. */
+	readonly isRefreshing: boolean;
 
 	triggerRefresh(): Promise<void>;
 	completeRefresh(): void;
