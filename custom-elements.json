@@ -13,6 +13,14 @@
 					"members": [
 						{
 							"kind": "field",
+							"name": "isRefreshing",
+							"readonly": true,
+							"type": { "text": "boolean" },
+							"default": "false",
+							"description": "Observation-only public interaction state (readonly in TypeScript; legacy runtime writability retained). False before connection and while pulling; true before ptr:refresh dispatch; false before ptr:refresh-complete or on disconnect. Not application loading, progress, or success. Use triggerRefresh()/completeRefresh() or the event completion callback to transition."
+						},
+						{
+							"kind": "field",
 							"name": "refreshTimeout",
 							"type": { "text": "number" },
 							"default": "2000",

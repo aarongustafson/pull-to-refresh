@@ -209,6 +209,26 @@ See [Localization](#localization-i18n) for message precedence and language selec
 `RangeError` without changing the existing value. Invalid attributes, including
 empty values, log an error and are removed, restoring the default.
 
+## Interaction state
+
+`isRefreshing` is an observation-only boolean. It starts as `false`, including
+before connection, and stays false while pulling. An accepted refresh sets it
+to `true` before dispatching `ptr:refresh`. Completion sets it to `false` before
+`ptr:refresh-complete`; disconnect cancels the interaction and sets it to false
+without a completion event. Reconnecting starts idle.
+
+This state describes the component’s interaction, not your application’s
+loading, progress, failure, or success. With automatic completion enabled, it
+can become false while your request is still pending. Keep application state
+and error/retry feedback separate.
+
+TypeScript declares `isRefreshing` as `readonly`. The existing runtime field
+remains writable for compatibility, but assigning it bypasses timers, indicator
+updates, and events. Use `triggerRefresh()`, `completeRefresh()`, or the event’s
+completion callback instead. The existing `isPulling`, `isPullingConfirmed`,
+`currentY`, and `startY` fields remain untouched implementation details, not
+additional supported state APIs.
+
 ## Methods and events
 
 | Method                                                    | Behavior                                                                                                                                                                                        |
@@ -217,10 +237,6 @@ empty values, log an error and are removed, restoring the default.
 | `completeRefresh()`                                       | Ends the current interaction once, resets the indicator, clears the timer, and dispatches `ptr:refresh-complete`. Does nothing when idle.                                                       |
 | `refreshMessages(): boolean`                              | Rereads shared configuration and resolves messages for this connected instance. Returns `false` when disconnected or when configuration is invalid. See [Localization](#localization-i18n).     |
 | `PullToRefreshElement.registerTranslations(translations)` | Deprecated. Adds or replaces whole base-language entries for indicator messages.                                                                                                                |
-
-`isRefreshing` reports component interaction state, not application loading or
-success. With the default timer, it can become false while application work
-is still pending.
 
 All these events bubble and cross shadow boundaries:
 
