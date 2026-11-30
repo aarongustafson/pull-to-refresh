@@ -441,10 +441,11 @@ export class PullToRefreshElement extends HTMLElement {
 		}
 	}
 
-	handleEnd() {
+	handleEnd(e) {
 		if (!this.isPulling) return;
 
 		this.isPulling = false;
+		this.isPullingConfirmed = false;
 
 		// Re-enable text selection if it was disabled
 		this.removeAttribute('pulling');
@@ -457,8 +458,11 @@ export class PullToRefreshElement extends HTMLElement {
 		);
 		if (!this.isConnected) return;
 
-		// Only trigger refresh if pulled down (positive currentY) past threshold
-		if (this.currentY > 0 && this.currentY > this.threshold) {
+		if (
+			e?.type !== 'pointercancel' &&
+			this.currentY > 0 &&
+			this.currentY > this.threshold
+		) {
 			this.triggerRefresh();
 		} else {
 			this.resetIndicator();

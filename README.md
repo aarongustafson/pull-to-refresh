@@ -138,6 +138,9 @@ untrusted text. Report failures visibly and provide a retry action.
   container. Set the host’s height to fit your layout.
 - A downward movement greater than 5 pixels confirms a pull. Release must
   exceed `threshold` to trigger refresh; matching it exactly isn’t enough.
+- A browser `pointercancel` abandons the pull, restores selection and the
+  resting indicator, and emits `ptr:pull-end`. It never starts a refresh or
+  emits `ptr:refresh-complete` for the canceled gesture, even beyond threshold.
 - `disabled` removes gesture listeners and resets the indicator. It doesn’t
   disable your button or prevent a direct `triggerRefresh()` call.
 - `disable-selection` suppresses selection on slotted content during a
@@ -247,13 +250,13 @@ All five events are dispatched synchronously on the host with `bubbles: true`,
 enclosing shadow root. `preventDefault()` does not stop a pull or refresh.
 Initialization and message/configuration changes do not emit these events.
 
-| Event                  | Detail                     | Timing and frequency                                                                                                                                                           |
-| ---------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ptr:pull-start`       | `null`                     | Once when downward movement greater than 5 pixels confirms a pull, before that move updates the indicator.                                                                     |
-| `ptr:pull-move`        | `{ distance: number }`     | On each confirmed positive-distance move, after indicator position and text update. Distance is a snapshot in CSS pixels, not a live state object.                             |
-| `ptr:pull-end`         | `null`                     | When an active pointer ends or is canceled, even if the pull was unconfirmed or below threshold. Pulling is already false; refresh/reset and distance cleanup follow dispatch. |
-| `ptr:refresh`          | `{ complete: () => void }` | A gesture or `triggerRefresh()` starts an interaction, after refreshing state and indicator text update. See [completion behavior](#behavior-and-completion).                  |
-| `ptr:refresh-complete` | `null`                     | Explicit or automatic completion, after refreshing state is false and the indicator has reset. This is not a data-success notification.                                        |
+| Event                  | Detail                     | Timing and frequency                                                                                                                                                                                                                |
+| ---------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ptr:pull-start`       | `null`                     | Once when downward movement greater than 5 pixels confirms a pull, before that move updates the indicator.                                                                                                                          |
+| `ptr:pull-move`        | `{ distance: number }`     | On each confirmed positive-distance move, after indicator position and text update. Distance is a snapshot in CSS pixels, not a live state object.                                                                                  |
+| `ptr:pull-end`         | `null`                     | When an active pointer ends or is canceled, even if the pull was unconfirmed or below threshold. Pulling is already false; refresh/reset and distance cleanup follow dispatch. Cancellation only resets; it never triggers refresh. |
+| `ptr:refresh`          | `{ complete: () => void }` | A gesture or `triggerRefresh()` starts an interaction, after refreshing state and indicator text update. See [completion behavior](#behavior-and-completion).                                                                       |
+| `ptr:refresh-complete` | `null`                     | Explicit or automatic completion, after refreshing state is false and the indicator has reset. This is not a data-success notification.                                                                                             |
 
 TypeScript infers event details for `addEventListener()` and
 `removeEventListener()`, including when importing only `define.js`. The exported

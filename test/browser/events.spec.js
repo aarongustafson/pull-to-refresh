@@ -109,3 +109,104 @@ test('ptr events retain their payloads, ordering and noncancelable shadow-bounda
 		text: '↓ Pull to refresh',
 	});
 });
+
+test('pointer cancellation restores the indicator and selection without refreshing or moving focus', async ({
+	page,
+}) => {
+	await page.route('**/cancellation.html', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Pointer cancellation</title>
+				<pull-to-refresh disable-selection style="height:300px;--ptr-transition-duration:0s">
+					<button type="button">Refresh content</button><p>Keep existing content</p>
+				</pull-to-refresh><script type="module" src="/define.js"></script></html>`,
+		}),
+	);
+	await page.goto('/cancellation.html');
+	await expect(page.locator('.ptr-indicator-text')).toHaveText(
+		'↓ Pull to refresh',
+	);
+	const component = page.locator('pull-to-refresh');
+	const button = page.getByRole('button', { name: 'Refresh content' });
+	await button.focus();
+	const result = await component.evaluate((element) => {
+		const events = [];
+		for (const name of [
+			'ptr:pull-end',
+			'ptr:refresh',
+			'ptr:refresh-complete',
+		]) {
+			element.addEventListener(name, () => events.push(name));
+		}
+		element.dispatchEvent(
+			new PointerEvent('pointerdown', {
+				clientY: 0,
+				pointerType: 'touch',
+			}),
+		);
+		element.dispatchEvent(
+			new PointerEvent('pointermove', {
+				clientY: 120,
+				pointerType: 'touch',
+				cancelable: true,
+			}),
+		);
+		const selectionDuringPull = getComputedStyle(
+			element.querySelector('p'),
+		).userSelect;
+		element.dispatchEvent(
+			new PointerEvent('pointercancel', { pointerType: 'touch' }),
+		);
+		element.dispatchEvent(
+			new PointerEvent('pointerup', { pointerType: 'touch' }),
+		);
+		const indicator = element.shadowRoot.querySelector('.ptr-indicator');
+		const hostRect = element.getBoundingClientRect();
+		const rect = indicator.getBoundingClientRect();
+		return {
+			events,
+			selectionDuringPull,
+			selectionAfterCancel: getComputedStyle(element.querySelector('p'))
+				.userSelect,
+			pulling: element.hasAttribute('pulling'),
+			refreshing: element.isRefreshing,
+			active: indicator.classList.contains('active'),
+			hiddenBottom: rect.bottom - hostRect.top,
+		};
+	});
+	expect(result).toMatchObject({
+		events: ['ptr:pull-end'],
+		selectionDuringPull: 'none',
+		pulling: false,
+		refreshing: false,
+		active: false,
+	});
+	expect(result.selectionAfterCancel).not.toBe('none');
+	expect(result.hiddenBottom).toBeCloseTo(0);
+	await expect(button).toBeFocused();
+	await expect(page.locator('.ptr-indicator-text')).toHaveText(
+		'↓ Pull to refresh',
+	);
+	await expect(component.locator('p')).toHaveText('Keep existing content');
+	const recovery = await component.evaluate((element) => {
+		let refreshes = 0;
+		let completions = 0;
+		element.addEventListener('ptr:refresh', () => refreshes++);
+		element.addEventListener('ptr:refresh-complete', () => completions++);
+		element.dispatchEvent(new PointerEvent('pointerdown', { clientY: 0 }));
+		element.dispatchEvent(
+			new PointerEvent('pointermove', { clientY: 120 }),
+		);
+		element.dispatchEvent(new PointerEvent('pointerup'));
+		element.dispatchEvent(new PointerEvent('pointercancel'));
+		const refreshing = element.isRefreshing;
+		element.completeRefresh();
+		return { refreshes, completions, refreshing };
+	});
+	expect(recovery).toEqual({
+		refreshes: 1,
+		completions: 1,
+		refreshing: true,
+	});
+	await expect(button).toBeFocused();
+});

@@ -131,6 +131,50 @@ describe('refresh completion ownership', () => {
 		},
 	);
 
+	it.each([0, 40, 120])(
+		'cancels a pull at %i pixels without refreshing and accepts the next release',
+		(distance) => {
+			const ended = vi.fn();
+			element.addEventListener('ptr:pull-end', ended);
+			element.disableSelection = true;
+			element.dispatchEvent(
+				new PointerEvent('pointerdown', { clientY: 0 }),
+			);
+			element.dispatchEvent(
+				new PointerEvent('pointermove', { clientY: distance }),
+			);
+			element.dispatchEvent(new PointerEvent('pointercancel'));
+			element.dispatchEvent(new PointerEvent('pointercancel'));
+			element.dispatchEvent(new PointerEvent('pointerup'));
+			expect(callbacks).toHaveLength(0);
+			expect(ended).toHaveBeenCalledTimes(1);
+			expect(element.isPulling).toBe(false);
+			expect(element.isPullingConfirmed).toBe(false);
+			expect(element.isRefreshing).toBe(false);
+			expect(element.currentY).toBe(0);
+			expect(element.hasAttribute('pulling')).toBe(false);
+			const indicator =
+				element.shadowRoot.querySelector('.ptr-indicator');
+			expect(indicator.style.transform).toBe('translateY(-100%)');
+			expect(indicator.classList.contains('active')).toBe(false);
+			expect(indicator.textContent.trim()).toBe(element.indicatorText);
+			vi.advanceTimersByTime(2500);
+			expect(callbacks).toHaveLength(0);
+			expect(completed).not.toHaveBeenCalled();
+			element.dispatchEvent(
+				new PointerEvent('pointerdown', { clientY: 0 }),
+			);
+			element.dispatchEvent(
+				new PointerEvent('pointermove', { clientY: 120 }),
+			);
+			element.dispatchEvent(new PointerEvent('pointerup'));
+			expect(callbacks).toHaveLength(1);
+			expect(element.isRefreshing).toBe(true);
+			callbacks[0]();
+			expect(completed).toHaveBeenCalledTimes(1);
+		},
+	);
+
 	it('validates timeout configuration and replays pre-definition properties', () => {
 		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
 		element.refreshTimeout = 25;
