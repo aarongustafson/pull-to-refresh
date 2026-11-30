@@ -8,6 +8,11 @@ const authored: string | null = element.indicatorMessage;
 const refreshed: boolean = element.refreshMessages();
 const legacy: string = element.indicatorText;
 element.indicatorText = undefined;
+element.refreshTimeout = 0;
+element.refreshTimeout = null;
+const timeout: number = element.refreshTimeout;
+// @ts-expect-error Timeout configuration is numeric or nullish.
+element.refreshTimeout = '2000';
 // @ts-expect-error Messages must be strings or nullish removals.
 element.releaseMessage = 42;
-console.log(authored, refreshed, legacy);
+console.log(authored, refreshed, legacy, timeout);
