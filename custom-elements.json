@@ -16,7 +16,7 @@
 							"name": "indicatorHeight",
 							"readonly": true,
 							"type": { "text": "number" },
-							"description": "Current rendered indicator height in CSS pixels, or zero without layout. Gesture positioning measures it once at the start of each pull; resting positioning follows CSS height automatically."
+							"description": "Current rendered indicator height in CSS pixels, or zero without layout. Gesture positioning separately caches untransformed layout height once per pull to avoid scaled-ancestor offset errors; resting positioning follows CSS height automatically."
 						},
 						{
 							"kind": "field",

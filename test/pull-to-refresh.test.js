@@ -325,8 +325,8 @@ describe('PullToRefreshElement', () => {
 			const indicator =
 				element.shadowRoot.querySelector('.ptr-indicator');
 			const measure = vi
-				.spyOn(indicator, 'getBoundingClientRect')
-				.mockReturnValue({ height: 96 });
+				.spyOn(indicator, 'offsetHeight', 'get')
+				.mockReturnValue(96);
 			try {
 				element.handleStart(
 					new PointerEvent('pointerdown', { clientY: 0 }),

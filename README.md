@@ -219,7 +219,8 @@ All these events bubble and cross shadow boundaries:
 
 `indicatorHeight` returns the indicator’s current rendered height in CSS pixels
 (zero before rendering or when it has no layout). Gesture positioning measures
-it once at the start of each pull, not on every move. Height changes during a
+its untransformed layout height once at the start of each pull, not on every
+move, so scaled ancestors don’t distort local CSS offsets. Height changes during a
 pull apply to the next gesture; the resting position follows its CSS height
 automatically, including font-size changes.
 

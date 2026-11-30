@@ -339,7 +339,7 @@ export class PullToRefreshElement extends HTMLElement {
 			!this.isRefreshing &&
 			!this.disabled
 		) {
-			this.#pullIndicatorHeight = this.indicatorHeight;
+			this.#pullIndicatorHeight = this._indicator?.offsetHeight ?? 0;
 			this.isPulling = true;
 			this.isPullingConfirmed = false;
 			this.startY = e.clientY;
