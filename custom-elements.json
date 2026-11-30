@@ -184,7 +184,7 @@
 							"type": {
 								"text": "CustomEvent<null>"
 							},
-							"description": "Dispatched synchronously on the host when an active pointer ends or is canceled, including unconfirmed/below-threshold pulls. isPulling is false; refresh/reset and distance cleanup follow. detail is null. Bubbles and composed; not cancelable."
+							"description": "Dispatched synchronously on the host when an active pointer ends or is canceled, including unconfirmed/below-threshold pulls. isPulling is false; refresh/reset and distance cleanup follow. Pointer cancellation only resets the gesture, without requesting refresh or emitting refresh-complete. detail is null. Bubbles and composed; not cancelable."
 						},
 						{
 							"name": "ptr:refresh",
