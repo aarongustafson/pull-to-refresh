@@ -58,7 +58,12 @@ function sharedMessages(document) {
  * @attr {string} indicator-message - Complete literal message while pulling; supersedes indicator-text.
  * @attr {string} release-message - Complete literal message beyond the threshold; supersedes release-text.
  * @attr {string} refreshing-message - Complete literal message while refreshing; supersedes refreshing-text.
- * @attr {string} lang - Language code for localization (falls back to closest [lang], document lang, or 'en')
+ * @attr {string} lang - Native language attribute used to select legacy indicator dictionaries, not to translate authored strings.
+ * Lookup uses the host value, closest('[lang]') (including the host, within the same DOM tree), owner-document language, then 'en'; an empty closest match skips to the document.
+ * Values are split at the first '-' without trimming, case normalization, or validation. Missing/unsupported base-language keys fall back to registered English, then bundled English.
+ * Per-key precedence: instance *-message, nonempty legacy *-text, shared JSON, registered base-language key, bundled base-language key, English. Invalid message configuration retains the last working set.
+ * Reread on connection/reconnection, changed host lang or message/text attributes after rendering, or refreshMessages(); ancestor/document language, shared JSON, and catalog changes are not watched.
+ * Catalog APIs remain deprecated until a future major release.
  * @attr {boolean} disabled - Disables the pull-to-refresh functionality
  * @attr {boolean} disable-selection - Disables text selection during pull gesture
  *
