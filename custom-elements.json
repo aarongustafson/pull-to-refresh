@@ -268,7 +268,11 @@
 							"type": {
 								"text": "string"
 							},
-							"description": "Language code for localization (falls back to closest [lang], document lang, or 'en')"
+							"inheritedFrom": {
+								"name": "HTMLElement",
+								"package": "global:"
+							},
+							"description": "Native language attribute used to select legacy indicator dictionaries, not to translate authored strings. Lookup uses the host value, closest('[lang]') (including the host, within the same DOM tree), owner-document language, then 'en'; an empty closest match skips to the document. Values are split at the first '-' without trimming, case normalization, or validation. Missing/unsupported base-language keys fall back to registered English, then bundled English. Per-key precedence: instance *-message, nonempty legacy *-text, shared JSON, registered base-language key, bundled base-language key, English. Invalid message configuration retains the last working set. Reread on connection/reconnection, changed host lang or message/text attributes after rendering, or refreshMessages(); ancestor/document language, shared JSON, and catalog changes are not watched. Catalog APIs remain deprecated until a future major release."
 						},
 						{
 							"name": "disabled",

@@ -317,7 +317,8 @@ The component resolves each message separately, in this order:
 3. A shared document JSON string
 4. A registered base-language key
 5. A bundled base-language key
-6. The English message
+6. A registered English key
+7. The bundled English message
 
 After changing the JSON, call `component.refreshMessages()` on each connected
 instance that needs the new messages. The method returns `true` on success.
@@ -336,13 +337,23 @@ Language selection uses the first nonempty value from the element’s `lang`,
 `closest('[lang]')`, the document language, and then `en`. The closest match
 includes the element itself: an empty `lang` on the element or its nearest
 matching ancestor falls through to the document language, not a more distant
-ancestor. The component resolves inherited
-language when it connects; changing an ancestor’s language alone doesn’t update
-an already connected indicator. Changing the element’s `lang` or calling
-`refreshMessages()` resolves the language again.
-Regional codes such as `es-MX` use their base language. Unknown codes fall back
-to English. See [translations.json](./translations.json) for the built-in
-messages and supported codes.
+ancestor. The closest-ancestor lookup stays within the element’s DOM tree; it
+doesn’t cross a shadow root to consult its host. The `lang` attribute and property
+come from `HTMLElement`; the component doesn’t override the native property.
+
+The component resolves language on connection and reconnection. After rendering,
+changing its own `lang`, `*-message`, or legacy `*-text` attributes rereads the
+messages, as does `refreshMessages()` on a connected instance. Ancestor and
+document language changes aren’t watched, nor are shared JSON edits or catalog
+registration. Call `refreshMessages()` to apply those changes.
+
+Regional codes such as `es-MX` use the part before the first hyphen. The component
+doesn’t validate, trim, or normalize language codes: `lang="ES"` and `lang=" es "`
+don’t select the bundled `es` catalog. Unknown or malformed values with no matching base key
+fall back per key to registered English, then bundled English. An empty value
+uses the lookup described above; whitespace isn’t empty. See
+[translations.json](./translations.json) for the built-in messages and supported
+codes.
 
 The built-in catalogs, `registerTranslations()`, and the existing `*-text`
 attributes and properties are deprecated but retained. They emit no deprecation
@@ -369,11 +380,14 @@ customElements.define('pull-to-refresh', PullToRefreshElement);
 
 Registration replaces whole base-language entries; it doesn’t merge a new
 entry with the previously registered one. A missing key falls back to the
-bundled base-language key, then English. Register base codes such as `pt`, not
+bundled base-language key, then registered English, then bundled English.
+Register base codes such as `pt`, not
 `pt-BR`, because lookup uses the base code. Registration alone doesn’t redraw
 connected indicators; call `refreshMessages()` after registering to update them.
 
-Only the indicator messages are translated by the component. Authors translate
+Language selects authored dictionary entries for the indicator; it doesn’t
+automatically translate strings. Instance messages and shared JSON strings take
+precedence regardless of `lang`. Authors translate those strings as well as
 content, buttons, loading messages, errors, and retry instructions. The
 [Spanish, French, and Japanese demos](./demo/index.html#localization) show
 authored instance messages and shared defaults in embedded documents.
