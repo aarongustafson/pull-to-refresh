@@ -7,12 +7,12 @@
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
 	</head>
-	<body data-syntax-theme="github" data-demo-page="full">
+	<body data-demo-page="full" data-syntax-theme="github">
 		<a class="skip-link" href="#main">Skip to examples</a>
 		<header>
 			<p class="eyebrow">Web component / Examples</p>
 			<h1>&lt;pull-to-refresh&gt;</h1>
-			<p class="lede">
+			<div class="lede">
 				Adds a downward pull gesture to scrollable content. Your
 				application handles the refresh event, updates the content, and
 				reports success or failure. See the
@@ -21,7 +21,7 @@
 					>README</a
 				>
 				for installation and API documentation.
-			</p>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md"
@@ -64,18 +64,16 @@
 				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
 			></p>
 		</header>
-
 		<main id="main" tabindex="-1">
 			<p
 				id="microlighter-status"
-				data-loading-message="Loading optional code highlighting…"
-				data-failure-message="Code remains readable and selectable. Optional highlighting and Copy controls could not load."
-				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load."
 				class="enhancement-status"
 				role="status"
 				hidden
+				data-loading-message="Loading optional code highlighting…"
+				data-failure-message="Code remains readable and selectable. Optional highlighting and Copy controls could not load."
+				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load."
 			></p>
-
 			<p>
 				Each example includes a native Refresh button. With JavaScript
 				it runs the same refresh handler; without enhancement it reloads
@@ -88,8 +86,8 @@
 					remain available.
 				</p></noscript
 			>
-			<!-- Basic Example -->
-			<section id="basic">
+
+			<section class="demo-section" id="basic">
 				<h2>Basic Example</h2>
 				<p>
 					At the top of the content, pull down and release past the
@@ -97,87 +95,6 @@
 					This handler generates a number locally; your application
 					would load and validate its own data.
 				</p>
-
-				<div class="demo-section" id="basic-usage">
-					<h3>Basic Usage</h3>
-					<p>
-						Keep the existing number visible while loading. Report
-						the outcome in a visible status and call
-						<code>event.detail.complete()</code> in
-						<code>finally</code>, whether the update succeeds or
-						fails. Without JavaScript or registration, the form
-						reloads the document.
-					</p>
-					<div class="code-demo-pair">
-						<tabbed-interface data-demo-tabs presentation="linear">
-							<h3 data-demo-tab="code" hidden>Code</h3>
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Basic Usage code 1"
-									tabindex="0"
-								><code><mark>&lt;pull-to-refresh id="demo"&gt;</mark>
-  &lt;p&gt;Random number: &lt;span id="random"&gt;0&lt;/span&gt;&lt;/p&gt;
-  &lt;div id="status" role="status"&gt;Ready&lt;/div&gt;
-  &lt;form data-refresh&gt;
-    &lt;button type="submit"&gt;Refresh&lt;/button&gt;
-  &lt;/form&gt;
-<mark>&lt;/pull-to-refresh&gt;</mark>
-&lt;script type="module"&gt;
-  <mark>import '../define.js';</mark>
-
-  const demo = document.getElementById('demo');
-  const random = document.getElementById('random');
-  const status = document.getElementById('status');
-  let pending = false;
-
-  document.querySelector('[data-refresh]').addEventListener('submit', (event) =&gt; {
-    event.preventDefault();
-    if (!pending) <mark>demo.triggerRefresh()</mark>;
-  });
-
-  demo.addEventListener(<mark>'ptr:refresh'</mark>, async (event) =&gt; {
-    if (pending) {
-      <mark>event.detail.complete()</mark>;
-      return;
-    }
-    pending = true;
-    status.textContent = 'Refreshing...';
-    try {
-      await new Promise((resolve) =&gt; setTimeout(resolve, 1500));
-      const nextNumber = Math.floor(Math.random() * 1000);
-      random.textContent = nextNumber;
-      status.textContent = 'Complete! Use Refresh or pull again.';
-    } catch {
-      status.textContent =
-        'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';
-    } finally {
-      pending = false;
-      <mark>event.detail.complete()</mark>;
-    }
-  });
-&lt;/script&gt;</code></pre>
-							</micro-lighter>
-							<h3 data-demo-tab="live" hidden>Live example</h3>
-							<div class="demo" data-demo-label="Live example">
-								<iframe
-									src="basic.html"
-									title="Basic pull-to-refresh demo"
-								></iframe>
-								<a
-									href="basic.html"
-									target="_blank"
-									class="demo-link"
-									>Open in new window</a
-								>
-							</div>
-						</tabbed-interface>
-					</div>
-				</div>
 				<p>
 					Completion ends the component’s interaction, not the
 					application’s work. The component automatically completes
@@ -190,23 +107,20 @@
 						>completion behavior</a
 					>.
 				</p>
-			</section>
+				<section class="demo-section" id="basic-usage">
+					<h3>Basic Usage</h3>
+					<p>
+						Keep the existing number visible while loading. Report
+						the outcome in a visible status and call
+						<code>event.detail.complete()</code> in
+						<code>finally</code>, whether the update succeeds or
+						fails. Without JavaScript or registration, the form
+						reloads the document.
+					</p>
 
-			<!-- Custom Threshold Example -->
-			<section id="threshold">
-				<h2>Custom Threshold</h2>
-				<p>
-					Set <code>threshold="120"</code> to require a longer pull
-					than the default 80 pixels. Release beyond 120 pixels to
-					trigger refresh.
-				</p>
-
-				<div class="demo-section" id="longer-pull">
-					<h3>Using threshold Attribute</h3>
-					<p>You need to pull further down to trigger the refresh.</p>
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
-							<h3 data-demo-tab="code" hidden>Code</h3>
+							<h4 data-demo-tab="code" hidden>Code</h4>
 							<micro-lighter
 								class="code-panel"
 								language="html"
@@ -214,32 +128,232 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Using threshold Attribute code 2"
 									tabindex="0"
-								><code><mark>&lt;pull-to-refresh threshold="120"&gt;</mark>
-  &lt;!-- Your content and native Refresh form --&gt;
-<mark>&lt;/pull-to-refresh&gt;</mark></code></pre>
+									aria-label="Basic Usage code 1"
+									data-language="html"
+								><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+&lt;section id=&quot;basic-refresh&quot;&gt;
+  <mark>&lt;pull-to-refresh id=&quot;demo&quot;&gt;</mark>
+    &lt;div class=&quot;demo-content&quot;&gt;
+      &lt;h3&gt;My Content&lt;/h3&gt;
+      &lt;p&gt;At the top, pull down and release, or use Refresh.&lt;/p&gt;
+      &lt;p&gt;
+        Random number:
+        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Ready&lt;/div&gt;
+      &lt;form data-refresh=&quot;&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;p&gt;The Refresh button reloads the page if enhancement fails.&lt;/p&gt;
+      &lt;noscript
+        &gt;&lt;p&gt;
+          JavaScript is off. Your content remains available; use
+          Refresh to reload.
+        &lt;/p&gt;&lt;/noscript
+      &gt;
+    &lt;/div&gt;
+  <mark>&lt;/pull-to-refresh&gt;</mark>
+&lt;/section&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const component = root.querySelector('pull-to-refresh');
+  const status = root.querySelector('#status');
+  const random = root.querySelector('#random');
+  const form = root.querySelector('[data-refresh]');
+  const view = (root.ownerDocument || root).defaultView;
+  let active = true;
+  let pending = false;
+  let timer;
+  let complete;
+  const submit = (event) =&gt; {
+    if (typeof component.triggerRefresh !== 'function') return;
+    event.preventDefault();
+    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();
+  };
+  const refresh = (event) =&gt; {
+    if (pending) {
+      event.detail.complete();
+      return;
+    }
+    pending = true;
+    complete = event.detail.complete;
+    status.textContent = 'Refreshing...';
+    timer = view.setTimeout(() =&gt; {
+      if (!active) return;
+      try {
+        random.textContent = Math.floor(Math.random() * 1000);
+        status.textContent = 'Complete! Use Refresh or pull again.';
+      } catch (error) {
+        console.error('Example refresh failed.', error);
+        status.textContent =
+          'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';
+      } finally {
+        const finish = complete;
+        complete = undefined;
+        pending = false;
+        finish();
+      }
+    }, 1500);
+  };
+  form.addEventListener('submit', submit);
+  component.addEventListener('ptr:refresh', refresh);
+  return () =&gt; {
+    active = false;
+    view.clearTimeout(timer);
+    form.removeEventListener('submit', submit);
+    component.removeEventListener('ptr:refresh', refresh);
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
 							</micro-lighter>
-							<h3 data-demo-tab="live" hidden>Live example</h3>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
+							<div class="demo" data-demo-label="Live example">
+								<iframe
+									src="basic.html"
+									title="Basic pull-to-refresh demo"
+									height="420"
+									loading="lazy"
+								></iframe>
+								<p>
+									<a href="basic.html">Open this example</a>
+								</p>
+							</div>
+						</tabbed-interface>
+					</div>
+				</section>
+			</section>
+			<section class="demo-section" id="threshold">
+				<h2>Custom Threshold</h2>
+				<p>
+					Set <code>threshold="120"</code> to require a longer pull
+					than the default 80 pixels. Release beyond 120 pixels to
+					trigger refresh.
+				</p>
+				<section class="demo-section" id="longer-pull">
+					<h3>Using threshold Attribute</h3>
+					<p>You need to pull further down to trigger the refresh.</p>
+
+					<div class="code-demo-pair">
+						<tabbed-interface data-demo-tabs presentation="linear">
+							<h4 data-demo-tab="code" hidden>Code</h4>
+							<micro-lighter
+								class="code-panel"
+								language="html"
+								controls="copy"
+								data-label="HTML"
+							>
+								<pre
+									tabindex="0"
+									aria-label="Using threshold Attribute code 2"
+									data-language="html"
+								><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+&lt;section id=&quot;longer-pull-refresh&quot;&gt;
+  <mark>&lt;pull-to-refresh id=&quot;demo&quot; threshold=&quot;120&quot;&gt;</mark>
+    &lt;div class=&quot;demo-content&quot;&gt;
+      &lt;h3&gt;Custom Threshold (120px)&lt;/h3&gt;
+      &lt;p&gt;Pull down further to trigger refresh.&lt;/p&gt;
+      &lt;p&gt;
+        Random number:
+        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Ready&lt;/div&gt;
+      &lt;form data-refresh=&quot;&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;p&gt;The Refresh button reloads the page if enhancement fails.&lt;/p&gt;
+      &lt;noscript
+        &gt;&lt;p&gt;
+          JavaScript is off. Content remains available; use Refresh to
+          reload.
+        &lt;/p&gt;&lt;/noscript
+      &gt;
+    &lt;/div&gt;
+  <mark>&lt;/pull-to-refresh&gt;</mark>
+&lt;/section&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const component = root.querySelector('pull-to-refresh');
+  const status = root.querySelector('#status');
+  const random = root.querySelector('#random');
+  const form = root.querySelector('[data-refresh]');
+  const view = (root.ownerDocument || root).defaultView;
+  let active = true;
+  let pending = false;
+  let timer;
+  let complete;
+  const submit = (event) =&gt; {
+    if (typeof component.triggerRefresh !== 'function') return;
+    event.preventDefault();
+    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();
+  };
+  const refresh = (event) =&gt; {
+    if (pending) {
+      event.detail.complete();
+      return;
+    }
+    pending = true;
+    complete = event.detail.complete;
+    status.textContent = 'Refreshing...';
+    timer = view.setTimeout(() =&gt; {
+      if (!active) return;
+      try {
+        random.textContent = Math.floor(Math.random() * 1000);
+        status.textContent = 'Complete! Use Refresh or pull again.';
+      } catch (error) {
+        console.error('Example refresh failed.', error);
+        status.textContent =
+          'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';
+      } finally {
+        const finish = complete;
+        complete = undefined;
+        pending = false;
+        finish();
+      }
+    }, 1500);
+  };
+  form.addEventListener('submit', submit);
+  component.addEventListener('ptr:refresh', refresh);
+  return () =&gt; {
+    active = false;
+    view.clearTimeout(timer);
+    form.removeEventListener('submit', submit);
+    component.removeEventListener('ptr:refresh', refresh);
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
+							</micro-lighter>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
 								<iframe
 									src="threshold.html"
 									title="Custom threshold pull-to-refresh demo"
+									height="420"
+									loading="lazy"
 								></iframe>
-								<a
-									href="threshold.html"
-									target="_blank"
-									class="demo-link"
-									>Open in new window</a
-								>
+								<p>
+									<a href="threshold.html"
+										>Open this example</a
+									>
+								</p>
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- Custom Text Example -->
-			<section id="custom-text">
+			<section class="demo-section" id="custom-text">
 				<h2>Custom Indicator Messages</h2>
 				<p>
 					Use your application’s vocabulary in the indicator before
@@ -250,8 +364,7 @@
 					>
 					cover document-wide configuration.
 				</p>
-
-				<div class="demo-section" id="custom-messages">
+				<section class="demo-section" id="custom-messages">
 					<h3>Custom Messages</h3>
 					<p>
 						Here, “check for updates” replaces the default refresh
@@ -259,9 +372,10 @@
 						Refresh to see the previous number stay visible with a
 						retry message. The next attempt can succeed.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
-							<h3 data-demo-tab="code" hidden>Code</h3>
+							<h4 data-demo-tab="code" hidden>Code</h4>
 							<micro-lighter
 								class="code-panel"
 								language="html"
@@ -269,35 +383,124 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Custom Messages code 3"
 									tabindex="0"
-								><code><mark>&lt;pull-to-refresh
-  indicator-message="↓ Pull to check for updates"
-  release-message="↻ Release to check"
-  refreshing-message="⏳ Checking for updates..."&gt;</mark>
-  &lt;!-- Your content and native Refresh form --&gt;
-<mark>&lt;/pull-to-refresh&gt;</mark></code></pre>
+									aria-label="Custom Messages code 3"
+									data-language="html"
+								><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+&lt;section id=&quot;custom-messages-refresh&quot;&gt;
+  <mark>&lt;pull-to-refresh
+    id=&quot;demo&quot;
+    indicator-message=&quot;↓ Pull to check for updates&quot;
+    release-message=&quot;↻ Release to check&quot;
+    refreshing-message=&quot;⏳ Checking for updates...&quot;
+  &gt;</mark>
+    &lt;div class=&quot;demo-content&quot;&gt;
+      &lt;h3&gt;Custom Messages&lt;/h3&gt;
+      &lt;p&gt;The indicator uses “check for updates” vocabulary.&lt;/p&gt;
+      &lt;p&gt;
+        Random number:
+        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Ready&lt;/div&gt;
+      &lt;label
+        &gt;&lt;input type=&quot;checkbox&quot; id=&quot;fail-refresh&quot; /&gt; Simulate a failed
+        refresh&lt;/label
+      &gt;
+      &lt;form data-refresh=&quot;&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;p&gt;The Refresh button reloads the page if enhancement fails.&lt;/p&gt;
+      &lt;noscript
+        &gt;&lt;p&gt;
+          JavaScript is off. Content remains available; use Refresh to
+          reload.
+        &lt;/p&gt;&lt;/noscript
+      &gt;
+    &lt;/div&gt;
+  <mark>&lt;/pull-to-refresh&gt;</mark>
+&lt;/section&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const component = root.querySelector('pull-to-refresh');
+  const status = root.querySelector('#status');
+  const random = root.querySelector('#random');
+  const form = root.querySelector('[data-refresh]');
+  const view = (root.ownerDocument || root).defaultView;
+  let active = true;
+  let pending = false;
+  let timer;
+  let complete;
+  const submit = (event) =&gt; {
+    if (typeof component.triggerRefresh !== 'function') return;
+    event.preventDefault();
+    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();
+  };
+  const refresh = (event) =&gt; {
+    if (pending) {
+      event.detail.complete();
+      return;
+    }
+    pending = true;
+    complete = event.detail.complete;
+    status.textContent = 'Refreshing...';
+    timer = view.setTimeout(() =&gt; {
+      if (!active) return;
+      try {
+        const failure = root.querySelector('#fail-refresh');
+        if (failure.checked) {
+          failure.checked = false;
+          throw new Error('Simulated refresh failure');
+        }
+        random.textContent = Math.floor(Math.random() * 1000);
+        status.textContent = 'Complete! Use Refresh or pull again.';
+      } catch (error) {
+        console.error('Example refresh failed.', error);
+        status.textContent =
+          'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';
+      } finally {
+        const finish = complete;
+        complete = undefined;
+        pending = false;
+        finish();
+      }
+    }, 1500);
+  };
+  form.addEventListener('submit', submit);
+  component.addEventListener('ptr:refresh', refresh);
+  return () =&gt; {
+    active = false;
+    view.clearTimeout(timer);
+    form.removeEventListener('submit', submit);
+    component.removeEventListener('ptr:refresh', refresh);
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
 							</micro-lighter>
-							<h3 data-demo-tab="live" hidden>Live example</h3>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
 								<iframe
 									src="custom-text.html"
 									title="Custom messages pull-to-refresh demo"
+									height="420"
+									loading="lazy"
 								></iframe>
-								<a
-									href="custom-text.html"
-									target="_blank"
-									class="demo-link"
-									>Open in new window</a
-								>
+								<p>
+									<a href="custom-text.html"
+										>Open this example</a
+									>
+								</p>
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-
-			<!-- Disable Selection Example -->
-			<section id="disable-selection">
+			<section class="demo-section" id="disable-selection">
 				<h2>Disable Text Selection</h2>
 				<p>
 					By default, text selection is allowed during pull gestures.
@@ -305,17 +508,17 @@
 					<code>disable-selection</code> attribute to prevent
 					accidental text selection while pulling.
 				</p>
-
-				<div class="demo-section" id="selection-restoration">
+				<section class="demo-section" id="selection-restoration">
 					<h3>Using disable-selection Attribute</h3>
 					<p>
 						Text selection is blocked during a confirmed pull and
 						restored on release. Try selecting text before and after
 						the gesture.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
-							<h3 data-demo-tab="code" hidden>Code</h3>
+							<h4 data-demo-tab="code" hidden>Code</h4>
 							<micro-lighter
 								class="code-panel"
 								language="html"
@@ -323,31 +526,111 @@
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Using disable-selection Attribute code 4"
 									tabindex="0"
-								><code><mark>&lt;pull-to-refresh disable-selection&gt;</mark>
-  &lt;!-- Your content and native Refresh form --&gt;
-<mark>&lt;/pull-to-refresh&gt;</mark></code></pre>
+									aria-label="Using disable-selection Attribute code 4"
+									data-language="html"
+								><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+&lt;section id=&quot;selection-restoration-refresh&quot;&gt;
+  <mark>&lt;pull-to-refresh id=&quot;demo&quot; disable-selection=&quot;&quot;&gt;</mark>
+    &lt;div class=&quot;demo-content&quot;&gt;
+      &lt;h3&gt;With disable-selection&lt;/h3&gt;
+      &lt;p&gt;
+        Try selecting this text while pulling down. Selection is blocked
+        during a confirmed pull and restored on release.
+      &lt;/p&gt;
+      &lt;p class=&quot;highlight&quot;&gt;🚫 Selection blocked during pull gesture&lt;/p&gt;
+      &lt;form data-refresh=&quot;&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;p&gt;The Refresh button reloads the page if enhancement fails.&lt;/p&gt;
+      &lt;noscript
+        &gt;&lt;p&gt;
+          JavaScript is off. Selection and content remain available;
+          use Refresh to reload.
+        &lt;/p&gt;&lt;/noscript
+      &gt;
+      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;
+        Pull down to refresh (selection disabled during pull)
+      &lt;/div&gt;
+    &lt;/div&gt;
+  <mark>&lt;/pull-to-refresh&gt;</mark>
+&lt;/section&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const component = root.querySelector('pull-to-refresh');
+  const status = root.querySelector('#status');
+  const random = root.querySelector('#random');
+  const form = root.querySelector('[data-refresh]');
+  const view = (root.ownerDocument || root).defaultView;
+  let active = true;
+  let pending = false;
+  let timer;
+  let complete;
+  const submit = (event) =&gt; {
+    if (typeof component.triggerRefresh !== 'function') return;
+    event.preventDefault();
+    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();
+  };
+  const refresh = (event) =&gt; {
+    if (pending) {
+      event.detail.complete();
+      return;
+    }
+    pending = true;
+    complete = event.detail.complete;
+    status.textContent = 'Refreshing...';
+    timer = view.setTimeout(() =&gt; {
+      if (!active) return;
+      try {
+        status.textContent = 'Complete! Selection is available again.';
+      } catch (error) {
+        console.error('Example refresh failed.', error);
+        status.textContent =
+          'Refresh failed. Use Refresh to try again.';
+      } finally {
+        const finish = complete;
+        complete = undefined;
+        pending = false;
+        finish();
+      }
+    }, 1000);
+  };
+  form.addEventListener('submit', submit);
+  component.addEventListener('ptr:refresh', refresh);
+  return () =&gt; {
+    active = false;
+    view.clearTimeout(timer);
+    form.removeEventListener('submit', submit);
+    component.removeEventListener('ptr:refresh', refresh);
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
 							</micro-lighter>
-							<h3 data-demo-tab="live" hidden>Live example</h3>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
 								<iframe
 									src="selection-disabled.html"
 									title="Disabled text selection pull-to-refresh demo"
+									height="420"
+									loading="lazy"
 								></iframe>
-								<a
-									href="selection-disabled.html"
-									target="_blank"
-									class="demo-link"
-									>Open in new window</a
-								>
+								<p>
+									<a href="selection-disabled.html"
+										>Open this example</a
+									>
+								</p>
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-			<!-- Localization Example -->
-			<section id="localization">
+			<section class="demo-section" id="localization">
 				<h2>Localization (i18n)</h2>
 				<p>
 					Supply complete messages in your application’s language.
@@ -355,13 +638,13 @@
 					too. These examples run in separate embedded documents, so
 					each document owns its configuration.
 				</p>
-
-				<div class="demo-section" id="spanish">
+				<section class="demo-section" id="spanish">
 					<h3>Spanish (Español)</h3>
 					<p>Set the three message attributes on one instance.</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
-							<h3 data-demo-tab="code" hidden>Code</h3>
+							<h4 data-demo-tab="code" hidden>Code</h4>
 							<micro-lighter
 								class="code-panel"
 								language="html"
@@ -369,18 +652,99 @@
 								data-label="HTML"
 							>
 								<pre
+									tabindex="0"
+									aria-label="Spanish (Español) code 5"
 									lang="es"
 									data-language="html"
-									aria-label="Spanish (Español) code 5"
-									tabindex="0"
-								><code><mark>&lt;pull-to-refresh
-  indicator-message="↓ Deslice para actualizar"
-  release-message="↻ Suelte para actualizar"
-  refreshing-message="⏳ Actualizando..."&gt;</mark>
-  &lt;!-- Contenido y formulario de actualización --&gt;
-<mark>&lt;/pull-to-refresh&gt;</mark></code></pre>
+								><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+&lt;section id=&quot;spanish-refresh&quot;&gt;
+  <mark>&lt;pull-to-refresh
+    id=&quot;demo&quot;
+    indicator-message=&quot;↓ Deslice para actualizar&quot;
+    release-message=&quot;↻ Suelte para actualizar&quot;
+    refreshing-message=&quot;⏳ Actualizando...&quot;
+  &gt;</mark>
+    &lt;div class=&quot;demo-content&quot;&gt;
+      &lt;h3&gt;Contenido en Español&lt;/h3&gt;
+      &lt;p&gt;Los mensajes aparecen en español.&lt;/p&gt;
+      &lt;p&gt;
+        Número aleatorio:
+        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Listo&lt;/div&gt;
+      &lt;form data-refresh=&quot;&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;Actualizar&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;p&gt;Si la mejora falla, este botón vuelve a cargar la página.&lt;/p&gt;
+      &lt;noscript
+        &gt;&lt;p&gt;
+          JavaScript está desactivado. El contenido sigue disponible;
+          use Actualizar para recargar.
+        &lt;/p&gt;&lt;/noscript
+      &gt;
+    &lt;/div&gt;
+  <mark>&lt;/pull-to-refresh&gt;</mark>
+&lt;/section&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const component = root.querySelector('pull-to-refresh');
+  const status = root.querySelector('#status');
+  const random = root.querySelector('#random');
+  const form = root.querySelector('[data-refresh]');
+  const view = (root.ownerDocument || root).defaultView;
+  let active = true;
+  let pending = false;
+  let timer;
+  let complete;
+  const submit = (event) =&gt; {
+    if (typeof component.triggerRefresh !== 'function') return;
+    event.preventDefault();
+    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();
+  };
+  const refresh = (event) =&gt; {
+    if (pending) {
+      event.detail.complete();
+      return;
+    }
+    pending = true;
+    complete = event.detail.complete;
+    status.textContent = 'Actualizando...';
+    timer = view.setTimeout(() =&gt; {
+      if (!active) return;
+      try {
+        random.textContent = Math.floor(Math.random() * 1000);
+        status.textContent =
+          '¡Completo! Use Actualizar o deslice de nuevo.';
+      } catch (error) {
+        console.error('Example refresh failed.', error);
+        status.textContent =
+          'No se pudo actualizar. El número anterior no ha cambiado. Use Actualizar para volver a intentarlo.';
+      } finally {
+        const finish = complete;
+        complete = undefined;
+        pending = false;
+        finish();
+      }
+    }, 1500);
+  };
+  form.addEventListener('submit', submit);
+  component.addEventListener('ptr:refresh', refresh);
+  return () =&gt; {
+    active = false;
+    view.clearTimeout(timer);
+    form.removeEventListener('submit', submit);
+    component.removeEventListener('ptr:refresh', refresh);
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
 							</micro-lighter>
-							<h3 data-demo-tab="live" hidden>Live example</h3>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div
 								class="demo"
 								data-demo-label="Ejemplo en vivo"
@@ -389,19 +753,19 @@
 								<iframe
 									src="spanish.html"
 									title="Actualizar al deslizar"
+									height="420"
+									loading="lazy"
 								></iframe>
-								<a
-									href="spanish.html"
-									target="_blank"
-									class="demo-link"
-									>Abrir en una ventana nueva</a
-								>
+								<p>
+									<a href="spanish.html"
+										>Abrir este ejemplo</a
+									>
+								</p>
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-
-				<div class="demo-section" id="french">
+				</section>
+				<section class="demo-section" id="french">
 					<h3>French (Français): shared defaults</h3>
 					<p>
 						Add one inline JSON script to share messages across the
@@ -410,9 +774,10 @@
 						call <code>refreshMessages()</code> on each connected
 						instance that needs the update.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
-							<h3 data-demo-tab="code" hidden>Code</h3>
+							<h4 data-demo-tab="code" hidden>Code</h4>
 							<micro-lighter
 								class="code-panel"
 								language="html"
@@ -420,22 +785,101 @@
 								data-label="HTML"
 							>
 								<pre
+									tabindex="0"
+									aria-label="French (Français) code 6"
 									lang="fr"
 									data-language="html"
-									aria-label="French (Français) code 6"
-									tabindex="0"
-								><code><mark>&lt;script type="application/json" data-pull-to-refresh-config&gt;
-{
-  "indicator-message": "↓ Tirez pour actualiser",
-  "release-message": "↻ Relâchez pour actualiser",
-  "refreshing-message": "⏳ Actualisation..."
-}
-&lt;/script&gt;</mark>
-<mark>&lt;pull-to-refresh&gt;</mark>
-  &lt;!-- Contenu et formulaire d’actualisation --&gt;
-<mark>&lt;/pull-to-refresh&gt;</mark></code></pre>
+								><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+&lt;section id=&quot;french-refresh&quot;&gt;
+<mark>  &lt;script type=&quot;application/json&quot; data-pull-to-refresh-config=&quot;&quot;&gt;</mark>
+<mark>    {</mark>
+<mark>      &quot;indicator-message&quot;: &quot;↓ Tirez pour actualiser&quot;,</mark>
+<mark>      &quot;release-message&quot;: &quot;↻ Relâchez pour actualiser&quot;,</mark>
+<mark>      &quot;refreshing-message&quot;: &quot;⏳ Actualisation...&quot;</mark>
+<mark>    }</mark>
+<mark>  &lt;/script&gt;</mark>
+  <mark>&lt;pull-to-refresh id=&quot;demo&quot;&gt;</mark>
+    &lt;div class=&quot;demo-content&quot;&gt;
+      &lt;h3&gt;Contenu en Français&lt;/h3&gt;
+      &lt;p&gt;Les messages apparaissent en français.&lt;/p&gt;
+      &lt;p&gt;
+        Numéro aléatoire:
+        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Prêt&lt;/div&gt;
+      &lt;form data-refresh=&quot;&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;Actualiser&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;p&gt;Si l’amélioration échoue, ce bouton recharge la page.&lt;/p&gt;
+      &lt;noscript
+        &gt;&lt;p&gt;
+          JavaScript est désactivé. Le contenu reste disponible.
+          Utilisez Actualiser pour recharger la page.
+        &lt;/p&gt;&lt;/noscript
+      &gt;
+    &lt;/div&gt;
+  <mark>&lt;/pull-to-refresh&gt;</mark>
+&lt;/section&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const component = root.querySelector('pull-to-refresh');
+  const status = root.querySelector('#status');
+  const random = root.querySelector('#random');
+  const form = root.querySelector('[data-refresh]');
+  const view = (root.ownerDocument || root).defaultView;
+  let active = true;
+  let pending = false;
+  let timer;
+  let complete;
+  const submit = (event) =&gt; {
+    if (typeof component.triggerRefresh !== 'function') return;
+    event.preventDefault();
+    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();
+  };
+  const refresh = (event) =&gt; {
+    if (pending) {
+      event.detail.complete();
+      return;
+    }
+    pending = true;
+    complete = event.detail.complete;
+    status.textContent = 'Actualisation...';
+    timer = view.setTimeout(() =&gt; {
+      if (!active) return;
+      try {
+        random.textContent = Math.floor(Math.random() * 1000);
+        status.textContent =
+          'Terminé ! Utilisez Actualiser ou tirez à nouveau.';
+      } catch (error) {
+        console.error('Example refresh failed.', error);
+        status.textContent =
+          'Échec de l’actualisation. Le numéro précédent reste inchangé. Utilisez Actualiser pour réessayer.';
+      } finally {
+        const finish = complete;
+        complete = undefined;
+        pending = false;
+        finish();
+      }
+    }, 1500);
+  };
+  form.addEventListener('submit', submit);
+  component.addEventListener('ptr:refresh', refresh);
+  return () =&gt; {
+    active = false;
+    view.clearTimeout(timer);
+    form.removeEventListener('submit', submit);
+    component.removeEventListener('ptr:refresh', refresh);
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
 							</micro-lighter>
-							<h3 data-demo-tab="live" hidden>Live example</h3>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div
 								class="demo"
 								data-demo-label="Exemple interactif"
@@ -444,26 +888,25 @@
 								<iframe
 									src="french.html"
 									title="Actualiser en tirant"
+									height="420"
+									loading="lazy"
 								></iframe>
-								<a
-									href="french.html"
-									target="_blank"
-									class="demo-link"
-									>Ouvrir dans une nouvelle fenêtre</a
-								>
+								<p>
+									<a href="french.html">Ouvrir cet exemple</a>
+								</p>
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-
-				<div class="demo-section" id="japanese">
+				</section>
+				<section class="demo-section" id="japanese">
 					<h3>Japanese (日本語)</h3>
 					<p>
 						Use instance messages for this Japanese configuration.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
-							<h3 data-demo-tab="code" hidden>Code</h3>
+							<h4 data-demo-tab="code" hidden>Code</h4>
 							<micro-lighter
 								class="code-panel"
 								language="html"
@@ -471,18 +914,101 @@
 								data-label="HTML"
 							>
 								<pre
+									tabindex="0"
+									aria-label="Japanese (日本語) code 7"
 									lang="ja"
 									data-language="html"
-									aria-label="Japanese (日本語) code 7"
-									tabindex="0"
-								><code><mark>&lt;pull-to-refresh
-  indicator-message="↓ 引っ張って更新"
-  release-message="↻ 離して更新"
-  refreshing-message="⏳ 更新中..."&gt;</mark>
-  &lt;!-- コンテンツと更新フォーム --&gt;
-<mark>&lt;/pull-to-refresh&gt;</mark></code></pre>
+								><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+&lt;section id=&quot;japanese-refresh&quot;&gt;
+  <mark>&lt;pull-to-refresh
+    id=&quot;demo&quot;
+    indicator-message=&quot;↓ 引っ張って更新&quot;
+    release-message=&quot;↻ 離して更新&quot;
+    refreshing-message=&quot;⏳ 更新中...&quot;
+  &gt;</mark>
+    &lt;div class=&quot;demo-content&quot;&gt;
+      &lt;h3&gt;日本語のコンテンツ&lt;/h3&gt;
+      &lt;p&gt;メッセージが日本語で表示されます。&lt;/p&gt;
+      &lt;p&gt;
+        ランダム番号:
+        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;
+      &lt;/p&gt;
+      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;準備完了&lt;/div&gt;
+      &lt;form data-refresh=&quot;&quot;&gt;
+        &lt;button type=&quot;submit&quot;&gt;更新&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;p&gt;
+        機能を読み込めない場合、このボタンでページを再読み込みできます。
+      &lt;/p&gt;
+      &lt;noscript
+        &gt;&lt;p&gt;
+          JavaScript
+          は無効です。コンテンツは引き続き利用できます。「更新」で再読み込みしてください。
+        &lt;/p&gt;&lt;/noscript
+      &gt;
+    &lt;/div&gt;
+  <mark>&lt;/pull-to-refresh&gt;</mark>
+&lt;/section&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const component = root.querySelector('pull-to-refresh');
+  const status = root.querySelector('#status');
+  const random = root.querySelector('#random');
+  const form = root.querySelector('[data-refresh]');
+  const view = (root.ownerDocument || root).defaultView;
+  let active = true;
+  let pending = false;
+  let timer;
+  let complete;
+  const submit = (event) =&gt; {
+    if (typeof component.triggerRefresh !== 'function') return;
+    event.preventDefault();
+    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();
+  };
+  const refresh = (event) =&gt; {
+    if (pending) {
+      event.detail.complete();
+      return;
+    }
+    pending = true;
+    complete = event.detail.complete;
+    status.textContent = '更新中...';
+    timer = view.setTimeout(() =&gt; {
+      if (!active) return;
+      try {
+        random.textContent = Math.floor(Math.random() * 1000);
+        status.textContent =
+          '完了！「更新」またはもう一度引っ張って更新してください。';
+      } catch (error) {
+        console.error('Example refresh failed.', error);
+        status.textContent =
+          '更新に失敗しました。前の番号は変わりません。「更新」で再試行してください。';
+      } finally {
+        const finish = complete;
+        complete = undefined;
+        pending = false;
+        finish();
+      }
+    }, 1500);
+  };
+  form.addEventListener('submit', submit);
+  component.addEventListener('ptr:refresh', refresh);
+  return () =&gt; {
+    active = false;
+    view.clearTimeout(timer);
+    form.removeEventListener('submit', submit);
+    component.removeEventListener('ptr:refresh', refresh);
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
 							</micro-lighter>
-							<h3 data-demo-tab="live" hidden>Live example</h3>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div
 								class="demo"
 								data-demo-label="動作例"
@@ -491,30 +1017,31 @@
 								<iframe
 									src="japanese.html"
 									title="引っ張って更新するデモ"
+									height="420"
+									loading="lazy"
 								></iframe>
-								<a
-									href="japanese.html"
-									target="_blank"
-									class="demo-link"
-									>新しいウィンドウで開く</a
-								>
+								<p><a href="japanese.html">この例を開く</a></p>
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
 		</main>
-
 		<footer>
 			<p>
 				Made with ❤️ by
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
-				View the source on
+				<a
+					href="https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md"
+					>README</a
+				>
+				·
 				<a href="https://github.com/aarongustafson/pull-to-refresh"
 					>GitHub</a
 				>.
 			</p>
 		</footer>
+
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

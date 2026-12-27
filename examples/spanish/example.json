@@ -1,0 +1,44 @@
+{
+	"id": "spanish",
+	"title": "Spanish (Español)",
+	"description": "description.html",
+	"lang": "es",
+	"dir": "ltr",
+	"labels": {
+		"code": "Spanish (Español) code 5",
+		"live": "Ejemplo en vivo"
+	},
+	"live": {
+		"context": "document",
+		"output": "demo/spanish.html",
+		"html": "example.html",
+		"registration": "registration.html",
+		"head": "head.html",
+		"footer": "footer.html",
+		"behavior": {
+			"file": "behavior.js",
+			"export": "mount"
+		}
+	},
+	"frame": {
+		"title": "Actualizar al deslizar",
+		"openLabel": "Abrir este ejemplo",
+		"height": 420
+	},
+	"sources": [
+		{
+			"file": "registration.html",
+			"language": "html"
+		},
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L1-L28"]
+		},
+		{
+			"file": "behavior.js",
+			"language": "javascript"
+		}
+	],
+	"storybook": false
+}

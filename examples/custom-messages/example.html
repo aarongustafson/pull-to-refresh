@@ -1,0 +1,32 @@
+<section id="custom-messages-refresh">
+	<pull-to-refresh
+		id="demo"
+		indicator-message="↓ Pull to check for updates"
+		release-message="↻ Release to check"
+		refreshing-message="⏳ Checking for updates..."
+	>
+		<div class="demo-content">
+			<h3>Custom Messages</h3>
+			<p>The indicator uses “check for updates” vocabulary.</p>
+			<p>
+				Random number:
+				<span class="random-number" id="random">0</span>
+			</p>
+			<div class="status" id="status" role="status">Ready</div>
+			<label
+				><input type="checkbox" id="fail-refresh" /> Simulate a failed
+				refresh</label
+			>
+			<form data-refresh="">
+				<button type="submit">Refresh</button>
+			</form>
+			<p>The Refresh button reloads the page if enhancement fails.</p>
+			<noscript
+				><p>
+					JavaScript is off. Content remains available; use Refresh to
+					reload.
+				</p></noscript
+			>
+		</div>
+	</pull-to-refresh>
+</section>

@@ -1,0 +1,60 @@
+.demo iframe {
+	width: 100%;
+	height: 420px;
+	border: none;
+	display: block;
+}
+
+.demo-link {
+	display: block;
+	padding: 8px 12px;
+	text-align: center;
+	background: Canvas;
+	border-top: 1px solid;
+	color: LinkText;
+	text-decoration: underline;
+	font-size: 0.875rem;
+	transition: background 0.2s;
+}
+
+.demo-link:hover {
+	text-decoration-thickness: 0.15em;
+}
+
+.demo-link::after {
+	content: ' \2197';
+	font-size: 0.75rem;
+}
+
+body[data-demo-variant='cdn'] pull-to-refresh {
+	display: block;
+	min-height: 100vh;
+	background: Canvas;
+	color: CanvasText;
+}
+
+body[data-demo-variant='cdn'] .content {
+	padding: 3rem 2rem;
+	max-width: 40rem;
+	margin: 0 auto;
+	line-height: 1.6;
+}
+
+[data-refresh] button {
+	font-weight: bold;
+	margin-block-start: 1rem;
+	margin-inline-end: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	pull-to-refresh {
+		--ptr-transition-duration: 0s;
+	}
+
+	.demo-link,
+	pull-to-refresh,
+	pull-to-refresh * {
+		scroll-behavior: auto !important;
+		transition: none !important;
+	}
+}

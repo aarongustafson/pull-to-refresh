@@ -1,0 +1,96 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/pull-to-refresh",
+	"component": {
+		"package": "@aarongustafson/pull-to-refresh",
+		"tagName": "pull-to-refresh",
+		"registrationExport": "./define.js"
+	},
+	"publicFiles": [
+		"pull-to-refresh.js",
+		"define.js",
+		"index.js",
+		"translations.json",
+		"custom-elements.json",
+		"README.md"
+	],
+	"styles": ["styles.css"],
+	"assets": [
+		{
+			"file": "embedded.css",
+			"output": "examples/assets/embedded.css"
+		}
+	],
+	"pages": [
+		{
+			"output": "demo/index.html",
+			"title": "Pull-to-refresh Web Component Demo",
+			"eyebrow": "Web component / Examples",
+			"introduction": "content/index-introduction.html",
+			"notice": "content/index-notice.html",
+			"registration": "content/register-parent.html",
+			"sections": [
+				{
+					"id": "basic",
+					"title": "Basic Example",
+					"description": "content/basic.html",
+					"examples": ["basic-usage/example.json"]
+				},
+				{
+					"id": "threshold",
+					"title": "Custom Threshold",
+					"description": "content/threshold.html",
+					"examples": ["longer-pull/example.json"]
+				},
+				{
+					"id": "custom-text",
+					"title": "Custom Indicator Messages",
+					"description": "content/custom-text.html",
+					"examples": ["custom-messages/example.json"]
+				},
+				{
+					"id": "disable-selection",
+					"title": "Disable Text Selection",
+					"description": "content/disable-selection.html",
+					"examples": ["selection-restoration/example.json"]
+				},
+				{
+					"id": "localization",
+					"title": "Localization (i18n)",
+					"description": "content/localization.html",
+					"examples": [
+						"spanish/example.json",
+						"french/example.json",
+						"japanese/example.json"
+					]
+				}
+			]
+		},
+		{
+			"output": "demo/esm.html",
+			"shell": "cdn-page.html",
+			"title": "pull-to-refresh via esm.sh",
+			"eyebrow": "Web component / esm.sh",
+			"introduction": "content/esm-introduction.html",
+			"registration": "esm-manual-registration/registration.html",
+			"sections": [
+				{
+					"example": "esm-manual-registration/example.json"
+				}
+			]
+		},
+		{
+			"output": "demo/unpkg.html",
+			"shell": "cdn-page.html",
+			"title": "pull-to-refresh via unpkg",
+			"eyebrow": "Web component / unpkg",
+			"introduction": "content/unpkg-introduction.html",
+			"registration": "unpkg-auto-registration/registration.html",
+			"sections": [
+				{
+					"example": "unpkg-auto-registration/example.json"
+				}
+			]
+		}
+	]
+}

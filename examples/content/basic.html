@@ -1,0 +1,16 @@
+<p>
+	At the top of the content, pull down and release past the threshold, or use
+	the native Refresh button with a keyboard. This handler generates a number
+	locally; your application would load and validate its own data.
+</p>
+<p>
+	Completion ends the component’s interaction, not the application’s work. The
+	component automatically completes after two seconds, even if a handler is
+	still running. Keep a separate loading guard and report success or failure
+	from your handler, not from
+	<code>ptr:refresh-complete</code>. See
+	<a
+		href="https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md#behavior-and-completion"
+		>completion behavior</a
+	>.
+</p>

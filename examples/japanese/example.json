@@ -1,0 +1,44 @@
+{
+	"id": "japanese",
+	"title": "Japanese (日本語)",
+	"description": "description.html",
+	"lang": "ja",
+	"dir": "ltr",
+	"labels": {
+		"code": "Japanese (日本語) code 7",
+		"live": "動作例"
+	},
+	"live": {
+		"context": "document",
+		"output": "demo/japanese.html",
+		"html": "example.html",
+		"registration": "registration.html",
+		"head": "head.html",
+		"footer": "footer.html",
+		"behavior": {
+			"file": "behavior.js",
+			"export": "mount"
+		}
+	},
+	"frame": {
+		"title": "引っ張って更新するデモ",
+		"openLabel": "この例を開く",
+		"height": 420
+	},
+	"sources": [
+		{
+			"file": "registration.html",
+			"language": "html"
+		},
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L1-L30"]
+		},
+		{
+			"file": "behavior.js",
+			"language": "javascript"
+		}
+	],
+	"storybook": false
+}

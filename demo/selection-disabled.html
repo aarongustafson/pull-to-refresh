@@ -1,44 +1,111 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 	<head>
-		<meta charset="UTF-8" />
+		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Disabled Text Selection - Pull-to-Refresh Demo</title>
+		<title>Disabled text selection pull-to-refresh demo</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
-		<link rel="stylesheet" href="./embedded.css" />
+		<link rel="stylesheet" href="../examples/assets/embedded.css" />
+
+		<style>
+			.demo iframe {
+				width: 100%;
+				height: 420px;
+				border: none;
+				display: block;
+			}
+
+			.demo-link {
+				display: block;
+				padding: 8px 12px;
+				text-align: center;
+				background: Canvas;
+				border-top: 1px solid;
+				color: LinkText;
+				text-decoration: underline;
+				font-size: 0.875rem;
+				transition: background 0.2s;
+			}
+
+			.demo-link:hover {
+				text-decoration-thickness: 0.15em;
+			}
+
+			.demo-link::after {
+				content: ' \2197';
+				font-size: 0.75rem;
+			}
+
+			body[data-demo-variant='cdn'] pull-to-refresh {
+				display: block;
+				min-height: 100vh;
+				background: Canvas;
+				color: CanvasText;
+			}
+
+			body[data-demo-variant='cdn'] .content {
+				padding: 3rem 2rem;
+				max-width: 40rem;
+				margin: 0 auto;
+				line-height: 1.6;
+			}
+
+			[data-refresh] button {
+				font-weight: bold;
+				margin-block-start: 1rem;
+				margin-inline-end: 0.5rem;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				pull-to-refresh {
+					--ptr-transition-duration: 0s;
+				}
+
+				.demo-link,
+				pull-to-refresh,
+				pull-to-refresh * {
+					scroll-behavior: auto !important;
+					transition: none !important;
+				}
+			}
+		</style>
 	</head>
-	<body data-demo-page="embedded" data-demo-variant="compact">
-		<section id="selection-restoration-refresh">
-			<pull-to-refresh id="demo" disable-selection>
-				<div class="demo-content">
-					<h3>With disable-selection</h3>
-					<p>
-						Try selecting this text while pulling down. Selection is
-						blocked during a confirmed pull and restored on release.
-					</p>
-					<p class="highlight">
-						🚫 Selection blocked during pull gesture
-					</p>
-					<form data-refresh>
-						<button type="submit">Refresh</button>
-					</form>
-					<p>
-						The Refresh button reloads the page if enhancement
-						fails.
-					</p>
-					<noscript
-						><p>
-							JavaScript is off. Selection and content remain
-							available; use Refresh to reload.
-						</p></noscript
-					>
-					<div class="status" id="status" role="status">
-						Pull down to refresh (selection disabled during pull)
+	<body data-demo-page="embedded">
+		<main>
+			<section id="selection-restoration-refresh">
+				<pull-to-refresh id="demo" disable-selection="">
+					<div class="demo-content">
+						<h3>With disable-selection</h3>
+						<p>
+							Try selecting this text while pulling down.
+							Selection is blocked during a confirmed pull and
+							restored on release.
+						</p>
+						<p class="highlight">
+							🚫 Selection blocked during pull gesture
+						</p>
+						<form data-refresh="">
+							<button type="submit">Refresh</button>
+						</form>
+						<p>
+							The Refresh button reloads the page if enhancement
+							fails.
+						</p>
+						<noscript
+							><p>
+								JavaScript is off. Selection and content remain
+								available; use Refresh to reload.
+							</p></noscript
+						>
+						<div class="status" id="status" role="status">
+							Pull down to refresh (selection disabled during
+							pull)
+						</div>
 					</div>
-				</div>
-			</pull-to-refresh>
-		</section>
+				</pull-to-refresh>
+			</section>
+		</main>
 		<footer>
 			<p>
 				Made with ❤️ by
@@ -53,21 +120,12 @@
 				>.
 			</p>
 		</footer>
-		<script src="./refresh.js" type="module"></script>
 
-		<script src="../define.js" type="module"></script>
-		<script>
-			const demo = document.getElementById('demo');
-			const status = document.getElementById('status');
+		<script type="module" src="../define.js"></script>
 
-			demo.addEventListener('ptr:refresh', (e) => {
-				status.textContent = 'Refreshing...';
-				setTimeout(() => {
-					status.textContent =
-						'Complete! Selection is available again.';
-					e.detail.complete();
-				}, 1000);
-			});
+		<script type="module">
+			import { mount } from '../examples/selection-restoration/behavior.js';
+			mount(document.body);
 		</script>
 	</body>
 </html>

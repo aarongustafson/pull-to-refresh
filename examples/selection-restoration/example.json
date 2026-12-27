@@ -1,0 +1,44 @@
+{
+	"id": "selection-restoration",
+	"title": "Using disable-selection Attribute",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Using disable-selection Attribute code 4",
+		"live": "Live example"
+	},
+	"live": {
+		"context": "document",
+		"output": "demo/selection-disabled.html",
+		"html": "example.html",
+		"registration": "registration.html",
+		"head": "head.html",
+		"footer": "footer.html",
+		"behavior": {
+			"file": "behavior.js",
+			"export": "mount"
+		}
+	},
+	"frame": {
+		"title": "Disabled text selection pull-to-refresh demo",
+		"openLabel": "Open this example",
+		"height": 420
+	},
+	"sources": [
+		{
+			"file": "registration.html",
+			"language": "html"
+		},
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L1-L25"]
+		},
+		{
+			"file": "behavior.js",
+			"language": "javascript"
+		}
+	],
+	"storybook": false
+}

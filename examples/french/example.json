@@ -1,0 +1,45 @@
+{
+	"id": "french",
+	"title": "French (Français): shared defaults",
+	"description": "description.html",
+	"lang": "fr",
+	"dir": "ltr",
+	"labels": {
+		"code": "French (Français) code 6",
+		"live": "Exemple interactif"
+	},
+	"live": {
+		"context": "document",
+		"output": "demo/french.html",
+		"html": "example.html",
+		"registration": "registration.html",
+		"head": "head.html",
+		"footer": "footer.html",
+		"behavior": {
+			"file": "behavior.js",
+			"export": "mount"
+		}
+	},
+	"frame": {
+		"title": "Actualiser en tirant",
+		"openLabel": "Ouvrir cet exemple",
+		"height": 420
+	},
+	"sources": [
+		{
+			"file": "registration.html",
+			"language": "html"
+		},
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L1-L30"],
+			"highlight": ["L2-L8"]
+		},
+		{
+			"file": "behavior.js",
+			"language": "javascript"
+		}
+	],
+	"storybook": false
+}

@@ -1,0 +1,30 @@
+<section id="french-refresh">
+	<script type="application/json" data-pull-to-refresh-config="">
+		{
+			"indicator-message": "↓ Tirez pour actualiser",
+			"release-message": "↻ Relâchez pour actualiser",
+			"refreshing-message": "⏳ Actualisation..."
+		}
+	</script>
+	<pull-to-refresh id="demo">
+		<div class="demo-content">
+			<h3>Contenu en Français</h3>
+			<p>Les messages apparaissent en français.</p>
+			<p>
+				Numéro aléatoire:
+				<span class="random-number" id="random">0</span>
+			</p>
+			<div class="status" id="status" role="status">Prêt</div>
+			<form data-refresh="">
+				<button type="submit">Actualiser</button>
+			</form>
+			<p>Si l’amélioration échoue, ce bouton recharge la page.</p>
+			<noscript
+				><p>
+					JavaScript est désactivé. Le contenu reste disponible.
+					Utilisez Actualiser pour recharger la page.
+				</p></noscript
+			>
+		</div>
+	</pull-to-refresh>
+</section>

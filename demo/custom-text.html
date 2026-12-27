@@ -1,49 +1,118 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 	<head>
-		<meta charset="UTF-8" />
+		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<title>Custom Messages Pull-to-Refresh Demo</title>
+		<title>Custom messages pull-to-refresh demo</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
-		<link rel="stylesheet" href="./embedded.css" />
+		<link rel="stylesheet" href="../examples/assets/embedded.css" />
+
+		<style>
+			.demo iframe {
+				width: 100%;
+				height: 420px;
+				border: none;
+				display: block;
+			}
+
+			.demo-link {
+				display: block;
+				padding: 8px 12px;
+				text-align: center;
+				background: Canvas;
+				border-top: 1px solid;
+				color: LinkText;
+				text-decoration: underline;
+				font-size: 0.875rem;
+				transition: background 0.2s;
+			}
+
+			.demo-link:hover {
+				text-decoration-thickness: 0.15em;
+			}
+
+			.demo-link::after {
+				content: ' \2197';
+				font-size: 0.75rem;
+			}
+
+			body[data-demo-variant='cdn'] pull-to-refresh {
+				display: block;
+				min-height: 100vh;
+				background: Canvas;
+				color: CanvasText;
+			}
+
+			body[data-demo-variant='cdn'] .content {
+				padding: 3rem 2rem;
+				max-width: 40rem;
+				margin: 0 auto;
+				line-height: 1.6;
+			}
+
+			[data-refresh] button {
+				font-weight: bold;
+				margin-block-start: 1rem;
+				margin-inline-end: 0.5rem;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				pull-to-refresh {
+					--ptr-transition-duration: 0s;
+				}
+
+				.demo-link,
+				pull-to-refresh,
+				pull-to-refresh * {
+					scroll-behavior: auto !important;
+					transition: none !important;
+				}
+			}
+		</style>
 	</head>
 	<body data-demo-page="embedded">
-		<section id="custom-messages-refresh">
-			<pull-to-refresh
-				id="demo"
-				indicator-message="↓ Pull to check for updates"
-				release-message="↻ Release to check"
-				refreshing-message="⏳ Checking for updates..."
-			>
-				<div class="demo-content">
-					<h3>Custom Messages</h3>
-					<p>The indicator uses “check for updates” vocabulary.</p>
-					<p>
-						Random number:
-						<span class="random-number" id="random">0</span>
-					</p>
-					<div class="status" id="status" role="status">Ready</div>
-					<label
-						><input type="checkbox" id="fail-refresh" /> Simulate a
-						failed refresh</label
-					>
-					<form data-refresh>
-						<button type="submit">Refresh</button>
-					</form>
-					<p>
-						The Refresh button reloads the page if enhancement
-						fails.
-					</p>
-					<noscript
-						><p>
-							JavaScript is off. Content remains available; use
-							Refresh to reload.
-						</p></noscript
-					>
-				</div>
-			</pull-to-refresh>
-		</section>
+		<main>
+			<section id="custom-messages-refresh">
+				<pull-to-refresh
+					id="demo"
+					indicator-message="↓ Pull to check for updates"
+					release-message="↻ Release to check"
+					refreshing-message="⏳ Checking for updates..."
+				>
+					<div class="demo-content">
+						<h3>Custom Messages</h3>
+						<p>
+							The indicator uses “check for updates” vocabulary.
+						</p>
+						<p>
+							Random number:
+							<span class="random-number" id="random">0</span>
+						</p>
+						<div class="status" id="status" role="status">
+							Ready
+						</div>
+						<label
+							><input type="checkbox" id="fail-refresh" />
+							Simulate a failed refresh</label
+						>
+						<form data-refresh="">
+							<button type="submit">Refresh</button>
+						</form>
+						<p>
+							The Refresh button reloads the page if enhancement
+							fails.
+						</p>
+						<noscript
+							><p>
+								JavaScript is off. Content remains available;
+								use Refresh to reload.
+							</p></noscript
+						>
+					</div>
+				</pull-to-refresh>
+			</section>
+		</main>
 		<footer>
 			<p>
 				Made with ❤️ by
@@ -58,40 +127,12 @@
 				>.
 			</p>
 		</footer>
-		<script src="./refresh.js" type="module"></script>
 
-		<script src="../define.js" type="module"></script>
-		<script>
-			const demo = document.getElementById('demo');
-			const random = document.getElementById('random');
-			const status = document.getElementById('status');
-			let pending = false;
+		<script type="module" src="../define.js"></script>
 
-			demo.addEventListener('ptr:refresh', async (event) => {
-				if (pending) {
-					event.detail.complete();
-					return;
-				}
-				pending = true;
-				status.textContent = 'Refreshing...';
-				try {
-					await new Promise((resolve) => setTimeout(resolve, 1500));
-					const failure = document.getElementById('fail-refresh');
-					if (failure.checked) {
-						failure.checked = false;
-						throw new Error('Simulated refresh failure');
-					}
-					const nextNumber = Math.floor(Math.random() * 1000);
-					random.textContent = nextNumber;
-					status.textContent = 'Complete! Use Refresh or pull again.';
-				} catch {
-					status.textContent =
-						'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';
-				} finally {
-					pending = false;
-					event.detail.complete();
-				}
-			});
+		<script type="module">
+			import { mount } from '../examples/custom-messages/behavior.js';
+			mount(document.body);
 		</script>
 	</body>
 </html>
