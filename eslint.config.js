@@ -12,6 +12,16 @@ export default [
 			'test-results/**',
 			'playwright-report/**',
 			'test/types.ts',
+			'_site/**',
 		],
+	},
+	{
+		files: ['scripts/build-examples.js', 'scripts/build-pages.js'],
+		rules: {
+			'import-x/no-extraneous-dependencies': [
+				'error',
+				{ devDependencies: true },
+			],
+		},
 	},
 ];

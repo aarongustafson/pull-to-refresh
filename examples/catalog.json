@@ -1,0 +1,462 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/pull-to-refresh",
+	"component": {
+		"package": "@aarongustafson/pull-to-refresh",
+		"tagName": "pull-to-refresh",
+		"registrationExport": "./define.js",
+		"version": "1.3.1"
+	},
+	"styles": ".demo iframe {\n\twidth: 100%;\n\theight: 420px;\n\tborder: none;\n\tdisplay: block;\n}\n\n.demo-link {\n\tdisplay: block;\n\tpadding: 8px 12px;\n\ttext-align: center;\n\tbackground: Canvas;\n\tborder-top: 1px solid;\n\tcolor: LinkText;\n\ttext-decoration: underline;\n\tfont-size: 0.875rem;\n\ttransition: background 0.2s;\n}\n\n.demo-link:hover {\n\ttext-decoration-thickness: 0.15em;\n}\n\n.demo-link::after {\n\tcontent: ' \\2197';\n\tfont-size: 0.75rem;\n}\n\nbody[data-demo-variant='cdn'] pull-to-refresh {\n\tdisplay: block;\n\tmin-height: 100vh;\n\tbackground: Canvas;\n\tcolor: CanvasText;\n}\n\nbody[data-demo-variant='cdn'] .content {\n\tpadding: 3rem 2rem;\n\tmax-width: 40rem;\n\tmargin: 0 auto;\n\tline-height: 1.6;\n}\n\n[data-refresh] button {\n\tfont-weight: bold;\n\tmargin-block-start: 1rem;\n\tmargin-inline-end: 0.5rem;\n}\n\n@media (prefers-reduced-motion: reduce) {\n\tpull-to-refresh {\n\t\t--ptr-transition-duration: 0s;\n\t}\n\n\t.demo-link,\n\tpull-to-refresh,\n\tpull-to-refresh * {\n\t\tscroll-behavior: auto !important;\n\t\ttransition: none !important;\n\t}\n}\n",
+	"publicFiles": [
+		"pull-to-refresh.js",
+		"define.js",
+		"index.js",
+		"translations.json",
+		"custom-elements.json",
+		"README.md"
+	],
+	"examples": [
+		{
+			"id": "basic-usage",
+			"title": "Basic Usage",
+			"description": "<p>\n\tKeep the existing number visible while loading. Report the outcome in a\n\tvisible status and call\n\t<code>event.detail.complete()</code> in <code>finally</code>, whether the\n\tupdate succeeds or fails. Without JavaScript or registration, the form\n\treloads the document.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": { "code": "Basic Usage code 1", "live": "Live example" },
+			"live": {
+				"context": "document",
+				"output": "demo/basic.html",
+				"html": "example.html",
+				"registration": "registration.html",
+				"head": "head.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"frame": {
+				"title": "Basic pull-to-refresh demo",
+				"openLabel": "Open this example",
+				"height": 420
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<section id=\"basic-refresh\">\n  <pull-to-refresh id=\"demo\">\n    <div class=\"demo-content\">\n      <h3>My Content</h3>\n      <p>At the top, pull down and release, or use Refresh.</p>\n      <p>\n        Random number:\n        <span class=\"random-number\" id=\"random\">0</span>\n      </p>\n      <div class=\"status\" id=\"status\" role=\"status\">Ready</div>\n      <form data-refresh=\"\">\n        <button type=\"submit\">Refresh</button>\n      </form>\n      <p>The Refresh button reloads the page if enhancement fails.</p>\n      <noscript\n        ><p>\n          JavaScript is off. Your content remains available; use\n          Refresh to reload.\n        </p></noscript\n      >\n    </div>\n  </pull-to-refresh>\n</section>",
+					"marked": "&lt;section id=&quot;basic-refresh&quot;&gt;\n  <mark>&lt;pull-to-refresh id=&quot;demo&quot;&gt;</mark>\n    &lt;div class=&quot;demo-content&quot;&gt;\n      &lt;h3&gt;My Content&lt;/h3&gt;\n      &lt;p&gt;At the top, pull down and release, or use Refresh.&lt;/p&gt;\n      &lt;p&gt;\n        Random number:\n        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;\n      &lt;/p&gt;\n      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Ready&lt;/div&gt;\n      &lt;form data-refresh=&quot;&quot;&gt;\n        &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;\n      &lt;/form&gt;\n      &lt;p&gt;The Refresh button reloads the page if enhancement fails.&lt;/p&gt;\n      &lt;noscript\n        &gt;&lt;p&gt;\n          JavaScript is off. Your content remains available; use\n          Refresh to reload.\n        &lt;/p&gt;&lt;/noscript\n      &gt;\n    &lt;/div&gt;\n  <mark>&lt;/pull-to-refresh&gt;</mark>\n&lt;/section&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) => {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending && !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) => {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() => {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () => {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) =&gt; {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) =&gt; {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() =&gt; {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () =&gt; {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"documentPath": "basic.html",
+			"registration": "<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n<link rel=\"stylesheet\" href=\"./styles.css\" />\n<link rel=\"stylesheet\" href=\"../examples/assets/embedded.css\" />\n",
+			"html": "<section id=\"basic-refresh\">\n\t<pull-to-refresh id=\"demo\">\n\t\t<div class=\"demo-content\">\n\t\t\t<h3>My Content</h3>\n\t\t\t<p>At the top, pull down and release, or use Refresh.</p>\n\t\t\t<p>\n\t\t\t\tRandom number:\n\t\t\t\t<span class=\"random-number\" id=\"random\">0</span>\n\t\t\t</p>\n\t\t\t<div class=\"status\" id=\"status\" role=\"status\">Ready</div>\n\t\t\t<form data-refresh=\"\">\n\t\t\t\t<button type=\"submit\">Refresh</button>\n\t\t\t</form>\n\t\t\t<p>The Refresh button reloads the page if enhancement fails.</p>\n\t\t\t<noscript\n\t\t\t\t><p>\n\t\t\t\t\tJavaScript is off. Your content remains available; use\n\t\t\t\t\tRefresh to reload.\n\t\t\t\t</p></noscript\n\t\t\t>\n\t\t</div>\n\t</pull-to-refresh>\n</section>\n<footer>\n\t<p>\n\t\tMade with ❤️ by\n\t\t<a href=\"https://github.com/aarongustafson\">Aaron Gustafson</a>.\n\t\t<a\n\t\t\thref=\"https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md\"\n\t\t\t>README</a\n\t\t>\n\t\t·\n\t\t<a href=\"https://github.com/aarongustafson/pull-to-refresh\">GitHub</a>.\n\t</p>\n</footer>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst component = root.querySelector('pull-to-refresh');\n\tconst status = root.querySelector('#status');\n\tconst random = root.querySelector('#random');\n\tconst form = root.querySelector('[data-refresh]');\n\tconst view = (root.ownerDocument || root).defaultView;\n\tlet active = true;\n\tlet pending = false;\n\tlet timer;\n\tlet complete;\n\tconst submit = (event) => {\n\t\tif (typeof component.triggerRefresh !== 'function') return;\n\t\tevent.preventDefault();\n\t\tif (!pending && !component.isRefreshing) component.triggerRefresh();\n\t};\n\tconst refresh = (event) => {\n\t\tif (pending) {\n\t\t\tevent.detail.complete();\n\t\t\treturn;\n\t\t}\n\t\tpending = true;\n\t\tcomplete = event.detail.complete;\n\t\tstatus.textContent = 'Refreshing...';\n\t\ttimer = view.setTimeout(() => {\n\t\t\tif (!active) return;\n\t\t\ttry {\n\t\t\t\trandom.textContent = Math.floor(Math.random() * 1000);\n\t\t\t\tstatus.textContent = 'Complete! Use Refresh or pull again.';\n\t\t\t} catch (error) {\n\t\t\t\tconsole.error('Example refresh failed.', error);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';\n\t\t\t} finally {\n\t\t\t\tpending = false;\n\t\t\t\tcomplete();\n\t\t\t\tcomplete = undefined;\n\t\t\t}\n\t\t}, 1500);\n\t};\n\tform.addEventListener('submit', submit);\n\tcomponent.addEventListener('ptr:refresh', refresh);\n\treturn () => {\n\t\tactive = false;\n\t\tview.clearTimeout(timer);\n\t\tform.removeEventListener('submit', submit);\n\t\tcomponent.removeEventListener('ptr:refresh', refresh);\n\t\tif (complete) complete();\n\t};\n}\n",
+			"behaviorPath": "../examples/basic-usage/behavior.js"
+		},
+		{
+			"id": "longer-pull",
+			"title": "Using threshold Attribute",
+			"description": "<p>You need to pull further down to trigger the refresh.</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Using threshold Attribute code 2",
+				"live": "Live example"
+			},
+			"live": {
+				"context": "document",
+				"output": "demo/threshold.html",
+				"html": "example.html",
+				"registration": "registration.html",
+				"head": "head.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"frame": {
+				"title": "Custom threshold pull-to-refresh demo",
+				"openLabel": "Open this example",
+				"height": 420
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<section id=\"longer-pull-refresh\">\n  <pull-to-refresh id=\"demo\" threshold=\"120\">\n    <div class=\"demo-content\">\n      <h3>Custom Threshold (120px)</h3>\n      <p>Pull down further to trigger refresh.</p>\n      <p>\n        Random number:\n        <span class=\"random-number\" id=\"random\">0</span>\n      </p>\n      <div class=\"status\" id=\"status\" role=\"status\">Ready</div>\n      <form data-refresh=\"\">\n        <button type=\"submit\">Refresh</button>\n      </form>\n      <p>The Refresh button reloads the page if enhancement fails.</p>\n      <noscript\n        ><p>\n          JavaScript is off. Content remains available; use Refresh to\n          reload.\n        </p></noscript\n      >\n    </div>\n  </pull-to-refresh>\n</section>",
+					"marked": "&lt;section id=&quot;longer-pull-refresh&quot;&gt;\n  <mark>&lt;pull-to-refresh id=&quot;demo&quot; threshold=&quot;120&quot;&gt;</mark>\n    &lt;div class=&quot;demo-content&quot;&gt;\n      &lt;h3&gt;Custom Threshold (120px)&lt;/h3&gt;\n      &lt;p&gt;Pull down further to trigger refresh.&lt;/p&gt;\n      &lt;p&gt;\n        Random number:\n        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;\n      &lt;/p&gt;\n      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Ready&lt;/div&gt;\n      &lt;form data-refresh=&quot;&quot;&gt;\n        &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;\n      &lt;/form&gt;\n      &lt;p&gt;The Refresh button reloads the page if enhancement fails.&lt;/p&gt;\n      &lt;noscript\n        &gt;&lt;p&gt;\n          JavaScript is off. Content remains available; use Refresh to\n          reload.\n        &lt;/p&gt;&lt;/noscript\n      &gt;\n    &lt;/div&gt;\n  <mark>&lt;/pull-to-refresh&gt;</mark>\n&lt;/section&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) => {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending && !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) => {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() => {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () => {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) =&gt; {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) =&gt; {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() =&gt; {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () =&gt; {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"documentPath": "threshold.html",
+			"registration": "<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n<link rel=\"stylesheet\" href=\"./styles.css\" />\n<link rel=\"stylesheet\" href=\"../examples/assets/embedded.css\" />\n",
+			"html": "<section id=\"longer-pull-refresh\">\n\t<pull-to-refresh id=\"demo\" threshold=\"120\">\n\t\t<div class=\"demo-content\">\n\t\t\t<h3>Custom Threshold (120px)</h3>\n\t\t\t<p>Pull down further to trigger refresh.</p>\n\t\t\t<p>\n\t\t\t\tRandom number:\n\t\t\t\t<span class=\"random-number\" id=\"random\">0</span>\n\t\t\t</p>\n\t\t\t<div class=\"status\" id=\"status\" role=\"status\">Ready</div>\n\t\t\t<form data-refresh=\"\">\n\t\t\t\t<button type=\"submit\">Refresh</button>\n\t\t\t</form>\n\t\t\t<p>The Refresh button reloads the page if enhancement fails.</p>\n\t\t\t<noscript\n\t\t\t\t><p>\n\t\t\t\t\tJavaScript is off. Content remains available; use Refresh to\n\t\t\t\t\treload.\n\t\t\t\t</p></noscript\n\t\t\t>\n\t\t</div>\n\t</pull-to-refresh>\n</section>\n<footer>\n\t<p>\n\t\tMade with ❤️ by\n\t\t<a href=\"https://github.com/aarongustafson\">Aaron Gustafson</a>.\n\t\t<a\n\t\t\thref=\"https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md\"\n\t\t\t>README</a\n\t\t>\n\t\t·\n\t\t<a href=\"https://github.com/aarongustafson/pull-to-refresh\">GitHub</a>.\n\t</p>\n</footer>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst component = root.querySelector('pull-to-refresh');\n\tconst status = root.querySelector('#status');\n\tconst random = root.querySelector('#random');\n\tconst form = root.querySelector('[data-refresh]');\n\tconst view = (root.ownerDocument || root).defaultView;\n\tlet active = true;\n\tlet pending = false;\n\tlet timer;\n\tlet complete;\n\tconst submit = (event) => {\n\t\tif (typeof component.triggerRefresh !== 'function') return;\n\t\tevent.preventDefault();\n\t\tif (!pending && !component.isRefreshing) component.triggerRefresh();\n\t};\n\tconst refresh = (event) => {\n\t\tif (pending) {\n\t\t\tevent.detail.complete();\n\t\t\treturn;\n\t\t}\n\t\tpending = true;\n\t\tcomplete = event.detail.complete;\n\t\tstatus.textContent = 'Refreshing...';\n\t\ttimer = view.setTimeout(() => {\n\t\t\tif (!active) return;\n\t\t\ttry {\n\t\t\t\trandom.textContent = Math.floor(Math.random() * 1000);\n\t\t\t\tstatus.textContent = 'Complete! Use Refresh or pull again.';\n\t\t\t} catch (error) {\n\t\t\t\tconsole.error('Example refresh failed.', error);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';\n\t\t\t} finally {\n\t\t\t\tpending = false;\n\t\t\t\tcomplete();\n\t\t\t\tcomplete = undefined;\n\t\t\t}\n\t\t}, 1500);\n\t};\n\tform.addEventListener('submit', submit);\n\tcomponent.addEventListener('ptr:refresh', refresh);\n\treturn () => {\n\t\tactive = false;\n\t\tview.clearTimeout(timer);\n\t\tform.removeEventListener('submit', submit);\n\t\tcomponent.removeEventListener('ptr:refresh', refresh);\n\t\tif (complete) complete();\n\t};\n}\n",
+			"behaviorPath": "../examples/longer-pull/behavior.js"
+		},
+		{
+			"id": "custom-messages",
+			"title": "Custom Messages",
+			"description": "<p>\n\tHere, “check for updates” replaces the default refresh messages. Select\n\t“Simulate a failed refresh,” then use Refresh to see the previous number\n\tstay visible with a retry message. The next attempt can succeed.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Custom Messages code 3",
+				"live": "Live example"
+			},
+			"live": {
+				"context": "document",
+				"output": "demo/custom-text.html",
+				"html": "example.html",
+				"registration": "registration.html",
+				"head": "head.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"frame": {
+				"title": "Custom messages pull-to-refresh demo",
+				"openLabel": "Open this example",
+				"height": 420
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<section id=\"custom-messages-refresh\">\n  <pull-to-refresh\n    id=\"demo\"\n    indicator-message=\"↓ Pull to check for updates\"\n    release-message=\"↻ Release to check\"\n    refreshing-message=\"⏳ Checking for updates...\"\n  >\n    <div class=\"demo-content\">\n      <h3>Custom Messages</h3>\n      <p>The indicator uses “check for updates” vocabulary.</p>\n      <p>\n        Random number:\n        <span class=\"random-number\" id=\"random\">0</span>\n      </p>\n      <div class=\"status\" id=\"status\" role=\"status\">Ready</div>\n      <label\n        ><input type=\"checkbox\" id=\"fail-refresh\" /> Simulate a failed\n        refresh</label\n      >\n      <form data-refresh=\"\">\n        <button type=\"submit\">Refresh</button>\n      </form>\n      <p>The Refresh button reloads the page if enhancement fails.</p>\n      <noscript\n        ><p>\n          JavaScript is off. Content remains available; use Refresh to\n          reload.\n        </p></noscript\n      >\n    </div>\n  </pull-to-refresh>\n</section>",
+					"marked": "&lt;section id=&quot;custom-messages-refresh&quot;&gt;\n  <mark>&lt;pull-to-refresh\n    id=&quot;demo&quot;\n    indicator-message=&quot;↓ Pull to check for updates&quot;\n    release-message=&quot;↻ Release to check&quot;\n    refreshing-message=&quot;⏳ Checking for updates...&quot;\n  &gt;</mark>\n    &lt;div class=&quot;demo-content&quot;&gt;\n      &lt;h3&gt;Custom Messages&lt;/h3&gt;\n      &lt;p&gt;The indicator uses “check for updates” vocabulary.&lt;/p&gt;\n      &lt;p&gt;\n        Random number:\n        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;\n      &lt;/p&gt;\n      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Ready&lt;/div&gt;\n      &lt;label\n        &gt;&lt;input type=&quot;checkbox&quot; id=&quot;fail-refresh&quot; /&gt; Simulate a failed\n        refresh&lt;/label\n      &gt;\n      &lt;form data-refresh=&quot;&quot;&gt;\n        &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;\n      &lt;/form&gt;\n      &lt;p&gt;The Refresh button reloads the page if enhancement fails.&lt;/p&gt;\n      &lt;noscript\n        &gt;&lt;p&gt;\n          JavaScript is off. Content remains available; use Refresh to\n          reload.\n        &lt;/p&gt;&lt;/noscript\n      &gt;\n    &lt;/div&gt;\n  <mark>&lt;/pull-to-refresh&gt;</mark>\n&lt;/section&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) => {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending && !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) => {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() => {\n      if (!active) return;\n      try {\n        const failure = root.querySelector('#fail-refresh');\n        if (failure.checked) {\n          failure.checked = false;\n          throw new Error('Simulated refresh failure');\n        }\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () => {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) =&gt; {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) =&gt; {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() =&gt; {\n      if (!active) return;\n      try {\n        const failure = root.querySelector('#fail-refresh');\n        if (failure.checked) {\n          failure.checked = false;\n          throw new Error('Simulated refresh failure');\n        }\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () =&gt; {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"documentPath": "custom-text.html",
+			"registration": "<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n<link rel=\"stylesheet\" href=\"./styles.css\" />\n<link rel=\"stylesheet\" href=\"../examples/assets/embedded.css\" />\n",
+			"html": "<section id=\"custom-messages-refresh\">\n\t<pull-to-refresh\n\t\tid=\"demo\"\n\t\tindicator-message=\"↓ Pull to check for updates\"\n\t\trelease-message=\"↻ Release to check\"\n\t\trefreshing-message=\"⏳ Checking for updates...\"\n\t>\n\t\t<div class=\"demo-content\">\n\t\t\t<h3>Custom Messages</h3>\n\t\t\t<p>The indicator uses “check for updates” vocabulary.</p>\n\t\t\t<p>\n\t\t\t\tRandom number:\n\t\t\t\t<span class=\"random-number\" id=\"random\">0</span>\n\t\t\t</p>\n\t\t\t<div class=\"status\" id=\"status\" role=\"status\">Ready</div>\n\t\t\t<label\n\t\t\t\t><input type=\"checkbox\" id=\"fail-refresh\" /> Simulate a failed\n\t\t\t\trefresh</label\n\t\t\t>\n\t\t\t<form data-refresh=\"\">\n\t\t\t\t<button type=\"submit\">Refresh</button>\n\t\t\t</form>\n\t\t\t<p>The Refresh button reloads the page if enhancement fails.</p>\n\t\t\t<noscript\n\t\t\t\t><p>\n\t\t\t\t\tJavaScript is off. Content remains available; use Refresh to\n\t\t\t\t\treload.\n\t\t\t\t</p></noscript\n\t\t\t>\n\t\t</div>\n\t</pull-to-refresh>\n</section>\n<footer>\n\t<p>\n\t\tMade with ❤️ by\n\t\t<a href=\"https://github.com/aarongustafson\">Aaron Gustafson</a>.\n\t\t<a\n\t\t\thref=\"https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md\"\n\t\t\t>README</a\n\t\t>\n\t\t·\n\t\t<a href=\"https://github.com/aarongustafson/pull-to-refresh\">GitHub</a>.\n\t</p>\n</footer>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst component = root.querySelector('pull-to-refresh');\n\tconst status = root.querySelector('#status');\n\tconst random = root.querySelector('#random');\n\tconst form = root.querySelector('[data-refresh]');\n\tconst view = (root.ownerDocument || root).defaultView;\n\tlet active = true;\n\tlet pending = false;\n\tlet timer;\n\tlet complete;\n\tconst submit = (event) => {\n\t\tif (typeof component.triggerRefresh !== 'function') return;\n\t\tevent.preventDefault();\n\t\tif (!pending && !component.isRefreshing) component.triggerRefresh();\n\t};\n\tconst refresh = (event) => {\n\t\tif (pending) {\n\t\t\tevent.detail.complete();\n\t\t\treturn;\n\t\t}\n\t\tpending = true;\n\t\tcomplete = event.detail.complete;\n\t\tstatus.textContent = 'Refreshing...';\n\t\ttimer = view.setTimeout(() => {\n\t\t\tif (!active) return;\n\t\t\ttry {\n\t\t\t\tconst failure = root.querySelector('#fail-refresh');\n\t\t\t\tif (failure.checked) {\n\t\t\t\t\tfailure.checked = false;\n\t\t\t\t\tthrow new Error('Simulated refresh failure');\n\t\t\t\t}\n\t\t\t\trandom.textContent = Math.floor(Math.random() * 1000);\n\t\t\t\tstatus.textContent = 'Complete! Use Refresh or pull again.';\n\t\t\t} catch (error) {\n\t\t\t\tconsole.error('Example refresh failed.', error);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';\n\t\t\t} finally {\n\t\t\t\tpending = false;\n\t\t\t\tcomplete();\n\t\t\t\tcomplete = undefined;\n\t\t\t}\n\t\t}, 1500);\n\t};\n\tform.addEventListener('submit', submit);\n\tcomponent.addEventListener('ptr:refresh', refresh);\n\treturn () => {\n\t\tactive = false;\n\t\tview.clearTimeout(timer);\n\t\tform.removeEventListener('submit', submit);\n\t\tcomponent.removeEventListener('ptr:refresh', refresh);\n\t\tif (complete) complete();\n\t};\n}\n",
+			"behaviorPath": "../examples/custom-messages/behavior.js"
+		},
+		{
+			"id": "selection-restoration",
+			"title": "Using disable-selection Attribute",
+			"description": "<p>\n\tText selection is blocked during a confirmed pull and restored on release.\n\tTry selecting text before and after the gesture.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Using disable-selection Attribute code 4",
+				"live": "Live example"
+			},
+			"live": {
+				"context": "document",
+				"output": "demo/selection-disabled.html",
+				"html": "example.html",
+				"registration": "registration.html",
+				"head": "head.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"frame": {
+				"title": "Disabled text selection pull-to-refresh demo",
+				"openLabel": "Open this example",
+				"height": 420
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<section id=\"selection-restoration-refresh\">\n  <pull-to-refresh id=\"demo\" disable-selection=\"\">\n    <div class=\"demo-content\">\n      <h3>With disable-selection</h3>\n      <p>\n        Try selecting this text while pulling down. Selection is blocked\n        during a confirmed pull and restored on release.\n      </p>\n      <p class=\"highlight\">🚫 Selection blocked during pull gesture</p>\n      <form data-refresh=\"\">\n        <button type=\"submit\">Refresh</button>\n      </form>\n      <p>The Refresh button reloads the page if enhancement fails.</p>\n      <noscript\n        ><p>\n          JavaScript is off. Selection and content remain available;\n          use Refresh to reload.\n        </p></noscript\n      >\n      <div class=\"status\" id=\"status\" role=\"status\">\n        Pull down to refresh (selection disabled during pull)\n      </div>\n    </div>\n  </pull-to-refresh>\n</section>",
+					"marked": "&lt;section id=&quot;selection-restoration-refresh&quot;&gt;\n  <mark>&lt;pull-to-refresh id=&quot;demo&quot; disable-selection=&quot;&quot;&gt;</mark>\n    &lt;div class=&quot;demo-content&quot;&gt;\n      &lt;h3&gt;With disable-selection&lt;/h3&gt;\n      &lt;p&gt;\n        Try selecting this text while pulling down. Selection is blocked\n        during a confirmed pull and restored on release.\n      &lt;/p&gt;\n      &lt;p class=&quot;highlight&quot;&gt;🚫 Selection blocked during pull gesture&lt;/p&gt;\n      &lt;form data-refresh=&quot;&quot;&gt;\n        &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;\n      &lt;/form&gt;\n      &lt;p&gt;The Refresh button reloads the page if enhancement fails.&lt;/p&gt;\n      &lt;noscript\n        &gt;&lt;p&gt;\n          JavaScript is off. Selection and content remain available;\n          use Refresh to reload.\n        &lt;/p&gt;&lt;/noscript\n      &gt;\n      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;\n        Pull down to refresh (selection disabled during pull)\n      &lt;/div&gt;\n    &lt;/div&gt;\n  <mark>&lt;/pull-to-refresh&gt;</mark>\n&lt;/section&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) => {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending && !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) => {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() => {\n      if (!active) return;\n      try {\n        status.textContent = 'Complete! Selection is available again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1000);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () => {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) =&gt; {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) =&gt; {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() =&gt; {\n      if (!active) return;\n      try {\n        status.textContent = 'Complete! Selection is available again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1000);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () =&gt; {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"documentPath": "selection-disabled.html",
+			"registration": "<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n<link rel=\"stylesheet\" href=\"./styles.css\" />\n<link rel=\"stylesheet\" href=\"../examples/assets/embedded.css\" />\n",
+			"html": "<section id=\"selection-restoration-refresh\">\n\t<pull-to-refresh id=\"demo\" disable-selection=\"\">\n\t\t<div class=\"demo-content\">\n\t\t\t<h3>With disable-selection</h3>\n\t\t\t<p>\n\t\t\t\tTry selecting this text while pulling down. Selection is blocked\n\t\t\t\tduring a confirmed pull and restored on release.\n\t\t\t</p>\n\t\t\t<p class=\"highlight\">🚫 Selection blocked during pull gesture</p>\n\t\t\t<form data-refresh=\"\">\n\t\t\t\t<button type=\"submit\">Refresh</button>\n\t\t\t</form>\n\t\t\t<p>The Refresh button reloads the page if enhancement fails.</p>\n\t\t\t<noscript\n\t\t\t\t><p>\n\t\t\t\t\tJavaScript is off. Selection and content remain available;\n\t\t\t\t\tuse Refresh to reload.\n\t\t\t\t</p></noscript\n\t\t\t>\n\t\t\t<div class=\"status\" id=\"status\" role=\"status\">\n\t\t\t\tPull down to refresh (selection disabled during pull)\n\t\t\t</div>\n\t\t</div>\n\t</pull-to-refresh>\n</section>\n<footer>\n\t<p>\n\t\tMade with ❤️ by\n\t\t<a href=\"https://github.com/aarongustafson\">Aaron Gustafson</a>.\n\t\t<a\n\t\t\thref=\"https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md\"\n\t\t\t>README</a\n\t\t>\n\t\t·\n\t\t<a href=\"https://github.com/aarongustafson/pull-to-refresh\">GitHub</a>.\n\t</p>\n</footer>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst component = root.querySelector('pull-to-refresh');\n\tconst status = root.querySelector('#status');\n\tconst random = root.querySelector('#random');\n\tconst form = root.querySelector('[data-refresh]');\n\tconst view = (root.ownerDocument || root).defaultView;\n\tlet active = true;\n\tlet pending = false;\n\tlet timer;\n\tlet complete;\n\tconst submit = (event) => {\n\t\tif (typeof component.triggerRefresh !== 'function') return;\n\t\tevent.preventDefault();\n\t\tif (!pending && !component.isRefreshing) component.triggerRefresh();\n\t};\n\tconst refresh = (event) => {\n\t\tif (pending) {\n\t\t\tevent.detail.complete();\n\t\t\treturn;\n\t\t}\n\t\tpending = true;\n\t\tcomplete = event.detail.complete;\n\t\tstatus.textContent = 'Refreshing...';\n\t\ttimer = view.setTimeout(() => {\n\t\t\tif (!active) return;\n\t\t\ttry {\n\t\t\t\tstatus.textContent = 'Complete! Selection is available again.';\n\t\t\t} catch (error) {\n\t\t\t\tconsole.error('Example refresh failed.', error);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'Refresh failed. Use Refresh to try again.';\n\t\t\t} finally {\n\t\t\t\tpending = false;\n\t\t\t\tcomplete();\n\t\t\t\tcomplete = undefined;\n\t\t\t}\n\t\t}, 1000);\n\t};\n\tform.addEventListener('submit', submit);\n\tcomponent.addEventListener('ptr:refresh', refresh);\n\treturn () => {\n\t\tactive = false;\n\t\tview.clearTimeout(timer);\n\t\tform.removeEventListener('submit', submit);\n\t\tcomponent.removeEventListener('ptr:refresh', refresh);\n\t\tif (complete) complete();\n\t};\n}\n",
+			"behaviorPath": "../examples/selection-restoration/behavior.js"
+		},
+		{
+			"id": "spanish",
+			"title": "Spanish (Español)",
+			"description": "<p>Set the three message attributes on one instance.</p>\n",
+			"lang": "es",
+			"dir": "ltr",
+			"labels": {
+				"code": "Spanish (Español) code 5",
+				"live": "Ejemplo en vivo"
+			},
+			"live": {
+				"context": "document",
+				"output": "demo/spanish.html",
+				"html": "example.html",
+				"registration": "registration.html",
+				"head": "head.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"frame": {
+				"title": "Actualizar al deslizar",
+				"openLabel": "Abrir este ejemplo",
+				"height": 420
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<section id=\"spanish-refresh\">\n  <pull-to-refresh\n    id=\"demo\"\n    indicator-message=\"↓ Deslice para actualizar\"\n    release-message=\"↻ Suelte para actualizar\"\n    refreshing-message=\"⏳ Actualizando...\"\n  >\n    <div class=\"demo-content\">\n      <h3>Contenido en Español</h3>\n      <p>Los mensajes aparecen en español.</p>\n      <p>\n        Número aleatorio:\n        <span class=\"random-number\" id=\"random\">0</span>\n      </p>\n      <div class=\"status\" id=\"status\" role=\"status\">Listo</div>\n      <form data-refresh=\"\">\n        <button type=\"submit\">Actualizar</button>\n      </form>\n      <p>Si la mejora falla, este botón vuelve a cargar la página.</p>\n      <noscript\n        ><p>\n          JavaScript está desactivado. El contenido sigue disponible;\n          use Actualizar para recargar.\n        </p></noscript\n      >\n    </div>\n  </pull-to-refresh>\n</section>",
+					"marked": "&lt;section id=&quot;spanish-refresh&quot;&gt;\n  <mark>&lt;pull-to-refresh\n    id=&quot;demo&quot;\n    indicator-message=&quot;↓ Deslice para actualizar&quot;\n    release-message=&quot;↻ Suelte para actualizar&quot;\n    refreshing-message=&quot;⏳ Actualizando...&quot;\n  &gt;</mark>\n    &lt;div class=&quot;demo-content&quot;&gt;\n      &lt;h3&gt;Contenido en Español&lt;/h3&gt;\n      &lt;p&gt;Los mensajes aparecen en español.&lt;/p&gt;\n      &lt;p&gt;\n        Número aleatorio:\n        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;\n      &lt;/p&gt;\n      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Listo&lt;/div&gt;\n      &lt;form data-refresh=&quot;&quot;&gt;\n        &lt;button type=&quot;submit&quot;&gt;Actualizar&lt;/button&gt;\n      &lt;/form&gt;\n      &lt;p&gt;Si la mejora falla, este botón vuelve a cargar la página.&lt;/p&gt;\n      &lt;noscript\n        &gt;&lt;p&gt;\n          JavaScript está desactivado. El contenido sigue disponible;\n          use Actualizar para recargar.\n        &lt;/p&gt;&lt;/noscript\n      &gt;\n    &lt;/div&gt;\n  <mark>&lt;/pull-to-refresh&gt;</mark>\n&lt;/section&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) => {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending && !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) => {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Actualizando...';\n    timer = view.setTimeout(() => {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent =\n          '¡Completo! Use Actualizar o deslice de nuevo.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'No se pudo actualizar. El número anterior no ha cambiado. Use Actualizar para volver a intentarlo.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () => {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) =&gt; {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) =&gt; {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Actualizando...';\n    timer = view.setTimeout(() =&gt; {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent =\n          '¡Completo! Use Actualizar o deslice de nuevo.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'No se pudo actualizar. El número anterior no ha cambiado. Use Actualizar para volver a intentarlo.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () =&gt; {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"documentPath": "spanish.html",
+			"registration": "<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n<link rel=\"stylesheet\" href=\"./styles.css\" />\n<link rel=\"stylesheet\" href=\"../examples/assets/embedded.css\" />\n",
+			"html": "<section id=\"spanish-refresh\">\n\t<pull-to-refresh\n\t\tid=\"demo\"\n\t\tindicator-message=\"↓ Deslice para actualizar\"\n\t\trelease-message=\"↻ Suelte para actualizar\"\n\t\trefreshing-message=\"⏳ Actualizando...\"\n\t>\n\t\t<div class=\"demo-content\">\n\t\t\t<h3>Contenido en Español</h3>\n\t\t\t<p>Los mensajes aparecen en español.</p>\n\t\t\t<p>\n\t\t\t\tNúmero aleatorio:\n\t\t\t\t<span class=\"random-number\" id=\"random\">0</span>\n\t\t\t</p>\n\t\t\t<div class=\"status\" id=\"status\" role=\"status\">Listo</div>\n\t\t\t<form data-refresh=\"\">\n\t\t\t\t<button type=\"submit\">Actualizar</button>\n\t\t\t</form>\n\t\t\t<p>Si la mejora falla, este botón vuelve a cargar la página.</p>\n\t\t\t<noscript\n\t\t\t\t><p>\n\t\t\t\t\tJavaScript está desactivado. El contenido sigue disponible;\n\t\t\t\t\tuse Actualizar para recargar.\n\t\t\t\t</p></noscript\n\t\t\t>\n\t\t</div>\n\t</pull-to-refresh>\n</section>\n<footer>\n\t<p>\n\t\tCreado con ❤️ por\n\t\t<a href=\"https://github.com/aarongustafson\">Aaron Gustafson</a>.\n\t\t<a\n\t\t\thref=\"https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md\"\n\t\t\t>README</a\n\t\t>\n\t\t·\n\t\t<a href=\"https://github.com/aarongustafson/pull-to-refresh\">GitHub</a>.\n\t</p>\n</footer>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst component = root.querySelector('pull-to-refresh');\n\tconst status = root.querySelector('#status');\n\tconst random = root.querySelector('#random');\n\tconst form = root.querySelector('[data-refresh]');\n\tconst view = (root.ownerDocument || root).defaultView;\n\tlet active = true;\n\tlet pending = false;\n\tlet timer;\n\tlet complete;\n\tconst submit = (event) => {\n\t\tif (typeof component.triggerRefresh !== 'function') return;\n\t\tevent.preventDefault();\n\t\tif (!pending && !component.isRefreshing) component.triggerRefresh();\n\t};\n\tconst refresh = (event) => {\n\t\tif (pending) {\n\t\t\tevent.detail.complete();\n\t\t\treturn;\n\t\t}\n\t\tpending = true;\n\t\tcomplete = event.detail.complete;\n\t\tstatus.textContent = 'Actualizando...';\n\t\ttimer = view.setTimeout(() => {\n\t\t\tif (!active) return;\n\t\t\ttry {\n\t\t\t\trandom.textContent = Math.floor(Math.random() * 1000);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'¡Completo! Use Actualizar o deslice de nuevo.';\n\t\t\t} catch (error) {\n\t\t\t\tconsole.error('Example refresh failed.', error);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'No se pudo actualizar. El número anterior no ha cambiado. Use Actualizar para volver a intentarlo.';\n\t\t\t} finally {\n\t\t\t\tpending = false;\n\t\t\t\tcomplete();\n\t\t\t\tcomplete = undefined;\n\t\t\t}\n\t\t}, 1500);\n\t};\n\tform.addEventListener('submit', submit);\n\tcomponent.addEventListener('ptr:refresh', refresh);\n\treturn () => {\n\t\tactive = false;\n\t\tview.clearTimeout(timer);\n\t\tform.removeEventListener('submit', submit);\n\t\tcomponent.removeEventListener('ptr:refresh', refresh);\n\t\tif (complete) complete();\n\t};\n}\n",
+			"behaviorPath": "../examples/spanish/behavior.js"
+		},
+		{
+			"id": "french",
+			"title": "French (Français): shared defaults",
+			"description": "<p>\n\tAdd one inline JSON script to share messages across the embedded document.\n\tEach instance can override individual messages with its attributes. After\n\tchanging the JSON, call <code>refreshMessages()</code> on each connected\n\tinstance that needs the update.\n</p>\n",
+			"lang": "fr",
+			"dir": "ltr",
+			"labels": {
+				"code": "French (Français) code 6",
+				"live": "Exemple interactif"
+			},
+			"live": {
+				"context": "document",
+				"output": "demo/french.html",
+				"html": "example.html",
+				"registration": "registration.html",
+				"head": "head.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"frame": {
+				"title": "Actualiser en tirant",
+				"openLabel": "Ouvrir cet exemple",
+				"height": 420
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<section id=\"french-refresh\">\n  <script type=\"application/json\" data-pull-to-refresh-config=\"\">\n    {\n      \"indicator-message\": \"↓ Tirez pour actualiser\",\n      \"release-message\": \"↻ Relâchez pour actualiser\",\n      \"refreshing-message\": \"⏳ Actualisation...\"\n    }\n  </script>\n  <pull-to-refresh id=\"demo\">\n    <div class=\"demo-content\">\n      <h3>Contenu en Français</h3>\n      <p>Les messages apparaissent en français.</p>\n      <p>\n        Numéro aléatoire:\n        <span class=\"random-number\" id=\"random\">0</span>\n      </p>\n      <div class=\"status\" id=\"status\" role=\"status\">Prêt</div>\n      <form data-refresh=\"\">\n        <button type=\"submit\">Actualiser</button>\n      </form>\n      <p>Si l’amélioration échoue, ce bouton recharge la page.</p>\n      <noscript\n        ><p>\n          JavaScript est désactivé. Le contenu reste disponible.\n          Utilisez Actualiser pour recharger la page.\n        </p></noscript\n      >\n    </div>\n  </pull-to-refresh>\n</section>",
+					"marked": "&lt;section id=&quot;french-refresh&quot;&gt;\n<mark>  &lt;script type=&quot;application/json&quot; data-pull-to-refresh-config=&quot;&quot;&gt;</mark>\n<mark>    {</mark>\n<mark>      &quot;indicator-message&quot;: &quot;↓ Tirez pour actualiser&quot;,</mark>\n<mark>      &quot;release-message&quot;: &quot;↻ Relâchez pour actualiser&quot;,</mark>\n<mark>      &quot;refreshing-message&quot;: &quot;⏳ Actualisation...&quot;</mark>\n<mark>    }</mark>\n<mark>  &lt;/script&gt;</mark>\n  <mark>&lt;pull-to-refresh id=&quot;demo&quot;&gt;</mark>\n    &lt;div class=&quot;demo-content&quot;&gt;\n      &lt;h3&gt;Contenu en Français&lt;/h3&gt;\n      &lt;p&gt;Les messages apparaissent en français.&lt;/p&gt;\n      &lt;p&gt;\n        Numéro aléatoire:\n        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;\n      &lt;/p&gt;\n      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;Prêt&lt;/div&gt;\n      &lt;form data-refresh=&quot;&quot;&gt;\n        &lt;button type=&quot;submit&quot;&gt;Actualiser&lt;/button&gt;\n      &lt;/form&gt;\n      &lt;p&gt;Si l’amélioration échoue, ce bouton recharge la page.&lt;/p&gt;\n      &lt;noscript\n        &gt;&lt;p&gt;\n          JavaScript est désactivé. Le contenu reste disponible.\n          Utilisez Actualiser pour recharger la page.\n        &lt;/p&gt;&lt;/noscript\n      &gt;\n    &lt;/div&gt;\n  <mark>&lt;/pull-to-refresh&gt;</mark>\n&lt;/section&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) => {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending && !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) => {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Actualisation...';\n    timer = view.setTimeout(() => {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent =\n          'Terminé ! Utilisez Actualiser ou tirez à nouveau.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Échec de l’actualisation. Le numéro précédent reste inchangé. Utilisez Actualiser pour réessayer.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () => {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) =&gt; {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) =&gt; {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Actualisation...';\n    timer = view.setTimeout(() =&gt; {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent =\n          'Terminé ! Utilisez Actualiser ou tirez à nouveau.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Échec de l’actualisation. Le numéro précédent reste inchangé. Utilisez Actualiser pour réessayer.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () =&gt; {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"documentPath": "french.html",
+			"registration": "<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n<link rel=\"stylesheet\" href=\"./styles.css\" />\n<link rel=\"stylesheet\" href=\"../examples/assets/embedded.css\" />\n",
+			"html": "<section id=\"french-refresh\">\n\t<script type=\"application/json\" data-pull-to-refresh-config=\"\">\n\t\t{\n\t\t\t\"indicator-message\": \"↓ Tirez pour actualiser\",\n\t\t\t\"release-message\": \"↻ Relâchez pour actualiser\",\n\t\t\t\"refreshing-message\": \"⏳ Actualisation...\"\n\t\t}\n\t</script>\n\t<pull-to-refresh id=\"demo\">\n\t\t<div class=\"demo-content\">\n\t\t\t<h3>Contenu en Français</h3>\n\t\t\t<p>Les messages apparaissent en français.</p>\n\t\t\t<p>\n\t\t\t\tNuméro aléatoire:\n\t\t\t\t<span class=\"random-number\" id=\"random\">0</span>\n\t\t\t</p>\n\t\t\t<div class=\"status\" id=\"status\" role=\"status\">Prêt</div>\n\t\t\t<form data-refresh=\"\">\n\t\t\t\t<button type=\"submit\">Actualiser</button>\n\t\t\t</form>\n\t\t\t<p>Si l’amélioration échoue, ce bouton recharge la page.</p>\n\t\t\t<noscript\n\t\t\t\t><p>\n\t\t\t\t\tJavaScript est désactivé. Le contenu reste disponible.\n\t\t\t\t\tUtilisez Actualiser pour recharger la page.\n\t\t\t\t</p></noscript\n\t\t\t>\n\t\t</div>\n\t</pull-to-refresh>\n</section>\n<footer>\n\t<p>\n\t\tCréé avec ❤️ par\n\t\t<a href=\"https://github.com/aarongustafson\">Aaron Gustafson</a>.\n\t\t<a\n\t\t\thref=\"https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md\"\n\t\t\t>README</a\n\t\t>\n\t\t·\n\t\t<a href=\"https://github.com/aarongustafson/pull-to-refresh\">GitHub</a>.\n\t</p>\n</footer>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst component = root.querySelector('pull-to-refresh');\n\tconst status = root.querySelector('#status');\n\tconst random = root.querySelector('#random');\n\tconst form = root.querySelector('[data-refresh]');\n\tconst view = (root.ownerDocument || root).defaultView;\n\tlet active = true;\n\tlet pending = false;\n\tlet timer;\n\tlet complete;\n\tconst submit = (event) => {\n\t\tif (typeof component.triggerRefresh !== 'function') return;\n\t\tevent.preventDefault();\n\t\tif (!pending && !component.isRefreshing) component.triggerRefresh();\n\t};\n\tconst refresh = (event) => {\n\t\tif (pending) {\n\t\t\tevent.detail.complete();\n\t\t\treturn;\n\t\t}\n\t\tpending = true;\n\t\tcomplete = event.detail.complete;\n\t\tstatus.textContent = 'Actualisation...';\n\t\ttimer = view.setTimeout(() => {\n\t\t\tif (!active) return;\n\t\t\ttry {\n\t\t\t\trandom.textContent = Math.floor(Math.random() * 1000);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'Terminé ! Utilisez Actualiser ou tirez à nouveau.';\n\t\t\t} catch (error) {\n\t\t\t\tconsole.error('Example refresh failed.', error);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'Échec de l’actualisation. Le numéro précédent reste inchangé. Utilisez Actualiser pour réessayer.';\n\t\t\t} finally {\n\t\t\t\tpending = false;\n\t\t\t\tcomplete();\n\t\t\t\tcomplete = undefined;\n\t\t\t}\n\t\t}, 1500);\n\t};\n\tform.addEventListener('submit', submit);\n\tcomponent.addEventListener('ptr:refresh', refresh);\n\treturn () => {\n\t\tactive = false;\n\t\tview.clearTimeout(timer);\n\t\tform.removeEventListener('submit', submit);\n\t\tcomponent.removeEventListener('ptr:refresh', refresh);\n\t\tif (complete) complete();\n\t};\n}\n",
+			"behaviorPath": "../examples/french/behavior.js"
+		},
+		{
+			"id": "japanese",
+			"title": "Japanese (日本語)",
+			"description": "<p>Use instance messages for this Japanese configuration.</p>\n",
+			"lang": "ja",
+			"dir": "ltr",
+			"labels": { "code": "Japanese (日本語) code 7", "live": "動作例" },
+			"live": {
+				"context": "document",
+				"output": "demo/japanese.html",
+				"html": "example.html",
+				"registration": "registration.html",
+				"head": "head.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"frame": {
+				"title": "引っ張って更新するデモ",
+				"openLabel": "この例を開く",
+				"height": 420
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<section id=\"japanese-refresh\">\n  <pull-to-refresh\n    id=\"demo\"\n    indicator-message=\"↓ 引っ張って更新\"\n    release-message=\"↻ 離して更新\"\n    refreshing-message=\"⏳ 更新中...\"\n  >\n    <div class=\"demo-content\">\n      <h3>日本語のコンテンツ</h3>\n      <p>メッセージが日本語で表示されます。</p>\n      <p>\n        ランダム番号:\n        <span class=\"random-number\" id=\"random\">0</span>\n      </p>\n      <div class=\"status\" id=\"status\" role=\"status\">準備完了</div>\n      <form data-refresh=\"\">\n        <button type=\"submit\">更新</button>\n      </form>\n      <p>\n        機能を読み込めない場合、このボタンでページを再読み込みできます。\n      </p>\n      <noscript\n        ><p>\n          JavaScript\n          は無効です。コンテンツは引き続き利用できます。「更新」で再読み込みしてください。\n        </p></noscript\n      >\n    </div>\n  </pull-to-refresh>\n</section>",
+					"marked": "&lt;section id=&quot;japanese-refresh&quot;&gt;\n  <mark>&lt;pull-to-refresh\n    id=&quot;demo&quot;\n    indicator-message=&quot;↓ 引っ張って更新&quot;\n    release-message=&quot;↻ 離して更新&quot;\n    refreshing-message=&quot;⏳ 更新中...&quot;\n  &gt;</mark>\n    &lt;div class=&quot;demo-content&quot;&gt;\n      &lt;h3&gt;日本語のコンテンツ&lt;/h3&gt;\n      &lt;p&gt;メッセージが日本語で表示されます。&lt;/p&gt;\n      &lt;p&gt;\n        ランダム番号:\n        &lt;span class=&quot;random-number&quot; id=&quot;random&quot;&gt;0&lt;/span&gt;\n      &lt;/p&gt;\n      &lt;div class=&quot;status&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;準備完了&lt;/div&gt;\n      &lt;form data-refresh=&quot;&quot;&gt;\n        &lt;button type=&quot;submit&quot;&gt;更新&lt;/button&gt;\n      &lt;/form&gt;\n      &lt;p&gt;\n        機能を読み込めない場合、このボタンでページを再読み込みできます。\n      &lt;/p&gt;\n      &lt;noscript\n        &gt;&lt;p&gt;\n          JavaScript\n          は無効です。コンテンツは引き続き利用できます。「更新」で再読み込みしてください。\n        &lt;/p&gt;&lt;/noscript\n      &gt;\n    &lt;/div&gt;\n  <mark>&lt;/pull-to-refresh&gt;</mark>\n&lt;/section&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) => {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending && !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) => {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = '更新中...';\n    timer = view.setTimeout(() => {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent =\n          '完了！「更新」またはもう一度引っ張って更新してください。';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          '更新に失敗しました。前の番号は変わりません。「更新」で再試行してください。';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () => {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) =&gt; {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) =&gt; {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = '更新中...';\n    timer = view.setTimeout(() =&gt; {\n      if (!active) return;\n      try {\n        random.textContent = Math.floor(Math.random() * 1000);\n        status.textContent =\n          '完了！「更新」またはもう一度引っ張って更新してください。';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          '更新に失敗しました。前の番号は変わりません。「更新」で再試行してください。';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 1500);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () =&gt; {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"documentPath": "japanese.html",
+			"registration": "<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n<link rel=\"stylesheet\" href=\"./styles.css\" />\n<link rel=\"stylesheet\" href=\"../examples/assets/embedded.css\" />\n",
+			"html": "<section id=\"japanese-refresh\">\n\t<pull-to-refresh\n\t\tid=\"demo\"\n\t\tindicator-message=\"↓ 引っ張って更新\"\n\t\trelease-message=\"↻ 離して更新\"\n\t\trefreshing-message=\"⏳ 更新中...\"\n\t>\n\t\t<div class=\"demo-content\">\n\t\t\t<h3>日本語のコンテンツ</h3>\n\t\t\t<p>メッセージが日本語で表示されます。</p>\n\t\t\t<p>\n\t\t\t\tランダム番号:\n\t\t\t\t<span class=\"random-number\" id=\"random\">0</span>\n\t\t\t</p>\n\t\t\t<div class=\"status\" id=\"status\" role=\"status\">準備完了</div>\n\t\t\t<form data-refresh=\"\">\n\t\t\t\t<button type=\"submit\">更新</button>\n\t\t\t</form>\n\t\t\t<p>\n\t\t\t\t機能を読み込めない場合、このボタンでページを再読み込みできます。\n\t\t\t</p>\n\t\t\t<noscript\n\t\t\t\t><p>\n\t\t\t\t\tJavaScript\n\t\t\t\t\tは無効です。コンテンツは引き続き利用できます。「更新」で再読み込みしてください。\n\t\t\t\t</p></noscript\n\t\t\t>\n\t\t</div>\n\t</pull-to-refresh>\n</section>\n<footer>\n\t<p>\n\t\t制作 ❤️\n\t\t<a href=\"https://github.com/aarongustafson\">Aaron Gustafson</a>。<a\n\t\t\thref=\"https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md\"\n\t\t\t>README</a\n\t\t>\n\t\t·\n\t\t<a href=\"https://github.com/aarongustafson/pull-to-refresh\">GitHub</a>。\n\t</p>\n</footer>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst component = root.querySelector('pull-to-refresh');\n\tconst status = root.querySelector('#status');\n\tconst random = root.querySelector('#random');\n\tconst form = root.querySelector('[data-refresh]');\n\tconst view = (root.ownerDocument || root).defaultView;\n\tlet active = true;\n\tlet pending = false;\n\tlet timer;\n\tlet complete;\n\tconst submit = (event) => {\n\t\tif (typeof component.triggerRefresh !== 'function') return;\n\t\tevent.preventDefault();\n\t\tif (!pending && !component.isRefreshing) component.triggerRefresh();\n\t};\n\tconst refresh = (event) => {\n\t\tif (pending) {\n\t\t\tevent.detail.complete();\n\t\t\treturn;\n\t\t}\n\t\tpending = true;\n\t\tcomplete = event.detail.complete;\n\t\tstatus.textContent = '更新中...';\n\t\ttimer = view.setTimeout(() => {\n\t\t\tif (!active) return;\n\t\t\ttry {\n\t\t\t\trandom.textContent = Math.floor(Math.random() * 1000);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'完了！「更新」またはもう一度引っ張って更新してください。';\n\t\t\t} catch (error) {\n\t\t\t\tconsole.error('Example refresh failed.', error);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'更新に失敗しました。前の番号は変わりません。「更新」で再試行してください。';\n\t\t\t} finally {\n\t\t\t\tpending = false;\n\t\t\t\tcomplete();\n\t\t\t\tcomplete = undefined;\n\t\t\t}\n\t\t}, 1500);\n\t};\n\tform.addEventListener('submit', submit);\n\tcomponent.addEventListener('ptr:refresh', refresh);\n\treturn () => {\n\t\tactive = false;\n\t\tview.clearTimeout(timer);\n\t\tform.removeEventListener('submit', submit);\n\t\tcomponent.removeEventListener('ptr:refresh', refresh);\n\t\tif (complete) complete();\n\t};\n}\n",
+			"behaviorPath": "../examples/japanese/behavior.js"
+		},
+		{
+			"id": "esm-manual-registration",
+			"title": "Class-only import",
+			"description": "<p>\n\tImport the class from esm.sh and register the element. The application\n\thandler below shows loading and completion; it doesn’t fetch data. Use the\n\tnative Refresh button with a keyboard. Without JavaScript or a working CDN,\n\tits form reloads the document.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "CDN refresh example code",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { PullToRefreshElement } from 'https://esm.sh/@aarongustafson/pull-to-refresh@1.3.1/pull-to-refresh.js?bundle&target=es2022';\n\n  if (!customElements.get('pull-to-refresh')) {\n    customElements.define('pull-to-refresh', PullToRefreshElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { PullToRefreshElement } from 'https://esm.sh/@aarongustafson/pull-to-refresh@1.3.1/pull-to-refresh.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('pull-to-refresh')) {\n    customElements.define('pull-to-refresh', PullToRefreshElement);\n  }\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<pull-to-refresh>\n  <div class=\"content\">\n    <h3>Refresh with esm.sh</h3>\n    <p>\n      This page loads the component class from\n      <code>esm.sh</code> and registers it manually.\n    </p>\n    <p>\n      Pull down to trigger the refresh event. The handler completes after\n      a short timeout.\n    </p>\n  </div>\n</pull-to-refresh>\n<p id=\"status\" role=\"status\">Ready</p>\n<form data-refresh=\"\">\n  <button type=\"submit\">Refresh</button>\n</form>\n<p>\n  If the CDN or JavaScript is unavailable, Refresh reloads the document.\n  Content remains available.\n</p>\n<noscript><p>JavaScript is off. Use Refresh to reload this page.</p></noscript>",
+					"marked": "<mark>&lt;pull-to-refresh&gt;</mark>\n  &lt;div class=&quot;content&quot;&gt;\n    &lt;h3&gt;Refresh with esm.sh&lt;/h3&gt;\n    &lt;p&gt;\n      This page loads the component class from\n      &lt;code&gt;esm.sh&lt;/code&gt; and registers it manually.\n    &lt;/p&gt;\n    &lt;p&gt;\n      Pull down to trigger the refresh event. The handler completes after\n      a short timeout.\n    &lt;/p&gt;\n  &lt;/div&gt;\n<mark>&lt;/pull-to-refresh&gt;</mark>\n&lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;Ready&lt;/p&gt;\n&lt;form data-refresh=&quot;&quot;&gt;\n  &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;\n&lt;/form&gt;\n&lt;p&gt;\n  If the CDN or JavaScript is unavailable, Refresh reloads the document.\n  Content remains available.\n&lt;/p&gt;\n&lt;noscript&gt;&lt;p&gt;JavaScript is off. Use Refresh to reload this page.&lt;/p&gt;&lt;/noscript&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) => {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending && !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) => {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() => {\n      if (!active) return;\n      try {\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 750);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () => {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) =&gt; {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) =&gt; {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() =&gt; {\n      if (!active) return;\n      try {\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 750);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () =&gt; {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<pull-to-refresh>\n\t<div class=\"content\">\n\t\t<h3>Refresh with esm.sh</h3>\n\t\t<p>\n\t\t\tThis page loads the component class from\n\t\t\t<code>esm.sh</code> and registers it manually.\n\t\t</p>\n\t\t<p>\n\t\t\tPull down to trigger the refresh event. The handler completes after\n\t\t\ta short timeout.\n\t\t</p>\n\t</div>\n</pull-to-refresh>\n<p id=\"status\" role=\"status\">Ready</p>\n<form data-refresh=\"\">\n\t<button type=\"submit\">Refresh</button>\n</form>\n<p>\n\tIf the CDN or JavaScript is unavailable, Refresh reloads the document.\n\tContent remains available.\n</p>\n<noscript><p>JavaScript is off. Use Refresh to reload this page.</p></noscript>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst component = root.querySelector('pull-to-refresh');\n\tconst status = root.querySelector('#status');\n\tconst random = root.querySelector('#random');\n\tconst form = root.querySelector('[data-refresh]');\n\tconst view = (root.ownerDocument || root).defaultView;\n\tlet active = true;\n\tlet pending = false;\n\tlet timer;\n\tlet complete;\n\tconst submit = (event) => {\n\t\tif (typeof component.triggerRefresh !== 'function') return;\n\t\tevent.preventDefault();\n\t\tif (!pending && !component.isRefreshing) component.triggerRefresh();\n\t};\n\tconst refresh = (event) => {\n\t\tif (pending) {\n\t\t\tevent.detail.complete();\n\t\t\treturn;\n\t\t}\n\t\tpending = true;\n\t\tcomplete = event.detail.complete;\n\t\tstatus.textContent = 'Refreshing...';\n\t\ttimer = view.setTimeout(() => {\n\t\t\tif (!active) return;\n\t\t\ttry {\n\t\t\t\tstatus.textContent = 'Complete! Use Refresh or pull again.';\n\t\t\t} catch (error) {\n\t\t\t\tconsole.error('Example refresh failed.', error);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'Refresh failed. Use Refresh to try again.';\n\t\t\t} finally {\n\t\t\t\tpending = false;\n\t\t\t\tcomplete();\n\t\t\t\tcomplete = undefined;\n\t\t\t}\n\t\t}, 750);\n\t};\n\tform.addEventListener('submit', submit);\n\tcomponent.addEventListener('ptr:refresh', refresh);\n\treturn () => {\n\t\tactive = false;\n\t\tview.clearTimeout(timer);\n\t\tform.removeEventListener('submit', submit);\n\t\tcomponent.removeEventListener('ptr:refresh', refresh);\n\t\tif (complete) complete();\n\t};\n}\n",
+			"behaviorPath": "../examples/esm-manual-registration/behavior.js"
+		},
+		{
+			"id": "unpkg-auto-registration",
+			"title": "Automatic registration",
+			"description": "<p>\n\tImport <code>define.js</code> from unpkg to register the element\n\tautomatically. The application handler shows loading and completion; it\n\tdoesn’t fetch data. Use the native Refresh button with a keyboard. Without\n\tJavaScript or a working CDN, its form reloads the document.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "CDN refresh example code",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import 'https://unpkg.com/@aarongustafson/pull-to-refresh@latest/define.js?module';\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import 'https://unpkg.com/@aarongustafson/pull-to-refresh@latest/define.js?module';\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<pull-to-refresh>\n  <div class=\"content\">\n    <h3>Refresh with unpkg</h3>\n    <p>\n      This page loads the guarded definition helper from\n      <code>unpkg</code> and registers the element when supported.\n    </p>\n    <p>\n      Pull down to trigger the refresh event. The handler completes after\n      a short timeout.\n    </p>\n  </div>\n</pull-to-refresh>\n<p id=\"status\" role=\"status\">Ready</p>\n<form data-refresh=\"\">\n  <button type=\"submit\">Refresh</button>\n</form>\n<p>\n  If the CDN or JavaScript is unavailable, Refresh reloads the document.\n  Content remains available.\n</p>\n<noscript><p>JavaScript is off. Use Refresh to reload this page.</p></noscript>",
+					"marked": "<mark>&lt;pull-to-refresh&gt;</mark>\n  &lt;div class=&quot;content&quot;&gt;\n    &lt;h3&gt;Refresh with unpkg&lt;/h3&gt;\n    &lt;p&gt;\n      This page loads the guarded definition helper from\n      &lt;code&gt;unpkg&lt;/code&gt; and registers the element when supported.\n    &lt;/p&gt;\n    &lt;p&gt;\n      Pull down to trigger the refresh event. The handler completes after\n      a short timeout.\n    &lt;/p&gt;\n  &lt;/div&gt;\n<mark>&lt;/pull-to-refresh&gt;</mark>\n&lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;Ready&lt;/p&gt;\n&lt;form data-refresh=&quot;&quot;&gt;\n  &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;\n&lt;/form&gt;\n&lt;p&gt;\n  If the CDN or JavaScript is unavailable, Refresh reloads the document.\n  Content remains available.\n&lt;/p&gt;\n&lt;noscript&gt;&lt;p&gt;JavaScript is off. Use Refresh to reload this page.&lt;/p&gt;&lt;/noscript&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) => {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending && !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) => {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() => {\n      if (!active) return;\n      try {\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 750);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () => {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const component = root.querySelector('pull-to-refresh');\n  const status = root.querySelector('#status');\n  const random = root.querySelector('#random');\n  const form = root.querySelector('[data-refresh]');\n  const view = (root.ownerDocument || root).defaultView;\n  let active = true;\n  let pending = false;\n  let timer;\n  let complete;\n  const submit = (event) =&gt; {\n    if (typeof component.triggerRefresh !== 'function') return;\n    event.preventDefault();\n    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();\n  };\n  const refresh = (event) =&gt; {\n    if (pending) {\n      event.detail.complete();\n      return;\n    }\n    pending = true;\n    complete = event.detail.complete;\n    status.textContent = 'Refreshing...';\n    timer = view.setTimeout(() =&gt; {\n      if (!active) return;\n      try {\n        status.textContent = 'Complete! Use Refresh or pull again.';\n      } catch (error) {\n        console.error('Example refresh failed.', error);\n        status.textContent =\n          'Refresh failed. Use Refresh to try again.';\n      } finally {\n        pending = false;\n        complete();\n        complete = undefined;\n      }\n    }, 750);\n  };\n  form.addEventListener('submit', submit);\n  component.addEventListener('ptr:refresh', refresh);\n  return () =&gt; {\n    active = false;\n    view.clearTimeout(timer);\n    form.removeEventListener('submit', submit);\n    component.removeEventListener('ptr:refresh', refresh);\n    if (complete) complete();\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<pull-to-refresh>\n\t<div class=\"content\">\n\t\t<h3>Refresh with unpkg</h3>\n\t\t<p>\n\t\t\tThis page loads the guarded definition helper from\n\t\t\t<code>unpkg</code> and registers the element when supported.\n\t\t</p>\n\t\t<p>\n\t\t\tPull down to trigger the refresh event. The handler completes after\n\t\t\ta short timeout.\n\t\t</p>\n\t</div>\n</pull-to-refresh>\n<p id=\"status\" role=\"status\">Ready</p>\n<form data-refresh=\"\">\n\t<button type=\"submit\">Refresh</button>\n</form>\n<p>\n\tIf the CDN or JavaScript is unavailable, Refresh reloads the document.\n\tContent remains available.\n</p>\n<noscript><p>JavaScript is off. Use Refresh to reload this page.</p></noscript>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst component = root.querySelector('pull-to-refresh');\n\tconst status = root.querySelector('#status');\n\tconst random = root.querySelector('#random');\n\tconst form = root.querySelector('[data-refresh]');\n\tconst view = (root.ownerDocument || root).defaultView;\n\tlet active = true;\n\tlet pending = false;\n\tlet timer;\n\tlet complete;\n\tconst submit = (event) => {\n\t\tif (typeof component.triggerRefresh !== 'function') return;\n\t\tevent.preventDefault();\n\t\tif (!pending && !component.isRefreshing) component.triggerRefresh();\n\t};\n\tconst refresh = (event) => {\n\t\tif (pending) {\n\t\t\tevent.detail.complete();\n\t\t\treturn;\n\t\t}\n\t\tpending = true;\n\t\tcomplete = event.detail.complete;\n\t\tstatus.textContent = 'Refreshing...';\n\t\ttimer = view.setTimeout(() => {\n\t\t\tif (!active) return;\n\t\t\ttry {\n\t\t\t\tstatus.textContent = 'Complete! Use Refresh or pull again.';\n\t\t\t} catch (error) {\n\t\t\t\tconsole.error('Example refresh failed.', error);\n\t\t\t\tstatus.textContent =\n\t\t\t\t\t'Refresh failed. Use Refresh to try again.';\n\t\t\t} finally {\n\t\t\t\tpending = false;\n\t\t\t\tcomplete();\n\t\t\t\tcomplete = undefined;\n\t\t\t}\n\t\t}, 750);\n\t};\n\tform.addEventListener('submit', submit);\n\tcomponent.addEventListener('ptr:refresh', refresh);\n\treturn () => {\n\t\tactive = false;\n\t\tview.clearTimeout(timer);\n\t\tform.removeEventListener('submit', submit);\n\t\tcomponent.removeEventListener('ptr:refresh', refresh);\n\t\tif (complete) complete();\n\t};\n}\n",
+			"behaviorPath": "../examples/unpkg-auto-registration/behavior.js"
+		}
+	],
+	"assets": [
+		{ "file": "embedded.css", "output": "examples/assets/embedded.css" }
+	]
+}

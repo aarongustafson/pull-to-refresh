@@ -1,0 +1,41 @@
+<section id="japanese-refresh">
+	<pull-to-refresh
+		id="demo"
+		indicator-message="↓ 引っ張って更新"
+		release-message="↻ 離して更新"
+		refreshing-message="⏳ 更新中..."
+	>
+		<div class="demo-content">
+			<h3>日本語のコンテンツ</h3>
+			<p>メッセージが日本語で表示されます。</p>
+			<p>
+				ランダム番号:
+				<span class="random-number" id="random">0</span>
+			</p>
+			<div class="status" id="status" role="status">準備完了</div>
+			<form data-refresh="">
+				<button type="submit">更新</button>
+			</form>
+			<p>
+				機能を読み込めない場合、このボタンでページを再読み込みできます。
+			</p>
+			<noscript
+				><p>
+					JavaScript
+					は無効です。コンテンツは引き続き利用できます。「更新」で再読み込みしてください。
+				</p></noscript
+			>
+		</div>
+	</pull-to-refresh>
+</section>
+<footer>
+	<p>
+		制作 ❤️
+		<a href="https://github.com/aarongustafson">Aaron Gustafson</a>。<a
+			href="https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md"
+			>README</a
+		>
+		·
+		<a href="https://github.com/aarongustafson/pull-to-refresh">GitHub</a>。
+	</p>
+</footer>

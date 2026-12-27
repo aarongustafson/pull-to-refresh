@@ -1,82 +1,134 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 	<head>
-		<meta charset="UTF-8" />
+		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Actualiser en tirant</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
-		<link rel="stylesheet" href="./embedded.css" />
-		<script type="application/json" data-pull-to-refresh-config>
-			{
-				"indicator-message": "↓ Tirez pour actualiser",
-				"release-message": "↻ Relâchez pour actualiser",
-				"refreshing-message": "⏳ Actualisation..."
+		<link rel="stylesheet" href="../examples/assets/embedded.css" />
+
+		<style>
+			.demo iframe {
+				width: 100%;
+				height: 420px;
+				border: none;
+				display: block;
 			}
-		</script>
+
+			.demo-link {
+				display: block;
+				padding: 8px 12px;
+				text-align: center;
+				background: Canvas;
+				border-top: 1px solid;
+				color: LinkText;
+				text-decoration: underline;
+				font-size: 0.875rem;
+				transition: background 0.2s;
+			}
+
+			.demo-link:hover {
+				text-decoration-thickness: 0.15em;
+			}
+
+			.demo-link::after {
+				content: ' \2197';
+				font-size: 0.75rem;
+			}
+
+			body[data-demo-variant='cdn'] pull-to-refresh {
+				display: block;
+				min-height: 100vh;
+				background: Canvas;
+				color: CanvasText;
+			}
+
+			body[data-demo-variant='cdn'] .content {
+				padding: 3rem 2rem;
+				max-width: 40rem;
+				margin: 0 auto;
+				line-height: 1.6;
+			}
+
+			[data-refresh] button {
+				font-weight: bold;
+				margin-block-start: 1rem;
+				margin-inline-end: 0.5rem;
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				pull-to-refresh {
+					--ptr-transition-duration: 0s;
+				}
+
+				.demo-link,
+				pull-to-refresh,
+				pull-to-refresh * {
+					scroll-behavior: auto !important;
+					transition: none !important;
+				}
+			}
+		</style>
 	</head>
 	<body data-demo-page="embedded">
-		<section id="french-refresh">
-			<pull-to-refresh id="demo">
-				<div class="demo-content">
-					<h3>Contenu en Français</h3>
-					<p>Les messages apparaissent en français.</p>
-					<p>
-						Numéro aléatoire:
-						<span class="random-number" id="random">0</span>
-					</p>
-					<div class="status" id="status" role="status">Prêt</div>
-					<form data-refresh>
-						<button type="submit">Actualiser</button>
-					</form>
-					<p>Si l’amélioration échoue, ce bouton recharge la page.</p>
-					<noscript
-						><p>
-							JavaScript est désactivé. Le contenu reste
-							disponible. Utilisez Actualiser pour recharger la
-							page.
-						</p></noscript
-					>
-				</div>
-			</pull-to-refresh>
-		</section>
-		<footer>
-			<p>
-				Créé avec ❤️ par
-				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
-				<a
-					href="https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md"
-					>README</a
-				>
-				·
-				<a href="https://github.com/aarongustafson/pull-to-refresh"
-					>GitHub</a
-				>.
-			</p>
-		</footer>
-		<script src="./refresh.js" type="module"></script>
-
-		<script src="../define.js" type="module"></script>
-		<script>
-			const demo = document.getElementById('demo');
-			const random = document.getElementById('random');
-			const status = document.getElementById('status');
-
-			demo.addEventListener('ptr:refresh', (e) => {
-				status.textContent = 'Actualisation...';
-				setTimeout(() => {
-					try {
-						random.textContent = Math.floor(Math.random() * 1000);
-						status.textContent =
-							'Terminé ! Utilisez Actualiser ou tirez à nouveau.';
-					} catch {
-						status.textContent =
-							'Échec de l’actualisation. Le numéro précédent reste inchangé. Utilisez Actualiser pour réessayer.';
-					} finally {
-						e.detail.complete();
+		<main>
+			<section id="french-refresh">
+				<script type="application/json" data-pull-to-refresh-config="">
+					{
+						"indicator-message": "↓ Tirez pour actualiser",
+						"release-message": "↻ Relâchez pour actualiser",
+						"refreshing-message": "⏳ Actualisation..."
 					}
-				}, 1500);
-			});
+				</script>
+				<pull-to-refresh id="demo">
+					<div class="demo-content">
+						<h3>Contenu en Français</h3>
+						<p>Les messages apparaissent en français.</p>
+						<p>
+							Numéro aléatoire:
+							<span class="random-number" id="random">0</span>
+						</p>
+						<div class="status" id="status" role="status">Prêt</div>
+						<form data-refresh="">
+							<button type="submit">Actualiser</button>
+						</form>
+						<p>
+							Si l’amélioration échoue, ce bouton recharge la
+							page.
+						</p>
+						<noscript
+							><p>
+								JavaScript est désactivé. Le contenu reste
+								disponible. Utilisez Actualiser pour recharger
+								la page.
+							</p></noscript
+						>
+					</div>
+				</pull-to-refresh>
+			</section>
+			<footer>
+				<p>
+					Créé avec ❤️ par
+					<a href="https://github.com/aarongustafson"
+						>Aaron Gustafson</a
+					>.
+					<a
+						href="https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md"
+						>README</a
+					>
+					·
+					<a href="https://github.com/aarongustafson/pull-to-refresh"
+						>GitHub</a
+					>.
+				</p>
+			</footer>
+		</main>
+		<script type="module" src="../define.js"></script>
+
+		<script type="module">
+			import { mount } from '../examples/french/behavior.js';
+			mount(document.body);
 		</script>
 	</body>
 </html>

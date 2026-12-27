@@ -1,29 +1,32 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>pull-to-refresh via esm.sh</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
 	</head>
-
 	<body
-		data-syntax-theme="github"
 		data-demo-page="full"
 		data-demo-variant="cdn"
+		data-syntax-theme="github"
 	>
 		<a class="skip-link" href="#main">Skip to examples</a>
 		<header>
 			<p class="eyebrow">Web component / esm.sh</p>
 			<h1>&lt;pull-to-refresh&gt;</h1>
-			<p class="lede">Load the component from esm.sh.</p>
+			<div class="lede">Load the component from esm.sh.</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/pull-to-refresh/blob/main/README.md"
 					>Read the README</a
 				>
+				<a href="https://github.com/aarongustafson/pull-to-refresh"
+					>View on GitHub</a
+				>
 				<a href="./index.html">All examples</a>
+				<a href="./unpkg.html">unpkg example</a>
 			</nav>
 			<div
 				id="demo-tabs-controls"
@@ -59,13 +62,14 @@
 		<main id="main" tabindex="-1">
 			<p
 				id="microlighter-status"
-				data-loading-message="Loading optional code highlighting…"
-				data-failure-message="Code remains readable and selectable. Optional highlighting and Copy controls could not load."
-				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load."
 				class="enhancement-status"
 				role="status"
 				hidden
+				data-loading-message="Loading optional code highlighting…"
+				data-failure-message="Code remains readable and selectable. Optional highlighting and Copy controls could not load."
+				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load."
 			></p>
+
 			<section class="demo-section" id="esm-manual-registration">
 				<h2>Class-only import</h2>
 				<p>
@@ -75,6 +79,7 @@
 					keyboard. Without JavaScript or a working CDN, its form
 					reloads the document.
 				</p>
+
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs presentation="linear">
 						<h3 data-demo-tab="code" hidden>Code</h3>
@@ -82,42 +87,94 @@
 							class="code-panel"
 							language="html"
 							controls="copy"
-							data-label="HTML + JavaScript"
+							data-label="HTML"
 						>
 							<pre
 								tabindex="0"
 								aria-label="CDN refresh example code"
-							><code>&lt;script type="module"&gt;
-<mark>import { PullToRefreshElement } from 'https://esm.sh/@aarongustafson/pull-to-refresh@1.3.1/pull-to-refresh.js?bundle&amp;target=es2022';</mark>
+								data-language="html"
+							><code><mark>&lt;script type=&quot;module&quot;&gt;
+  import { PullToRefreshElement } from 'https://esm.sh/@aarongustafson/pull-to-refresh@1.3.1/pull-to-refresh.js?bundle&amp;target=es2022';
 
-<mark>if (!customElements.get('pull-to-refresh')) {
-  customElements.define('pull-to-refresh', PullToRefreshElement);
-}</mark>
+  if (!customElements.get('pull-to-refresh')) {
+    customElements.define('pull-to-refresh', PullToRefreshElement);
+  }
+&lt;/script&gt;</mark>
 
-document.addEventListener(<mark>'ptr:refresh'</mark>, (event) =&gt; {
-  const status = document.getElementById('status');
-  status.textContent = 'Refreshing...';
-  setTimeout(() =&gt; {
-    status.textContent = 'Complete! Use Refresh or pull again.';
-    <mark>event.detail.complete()</mark>;
-  }, 750);
-});
-
-document.addEventListener('submit', (event) =&gt; {
-  if (!event.target.matches('[data-refresh]')) return;
-  const component = document.querySelector('pull-to-refresh');
-  if (typeof <mark>component?.triggerRefresh</mark> !== 'function') return;
-  event.preventDefault();
-  if (!<mark>component.isRefreshing</mark>) <mark>component.triggerRefresh()</mark>;
-});
-&lt;/script&gt;
 <mark>&lt;pull-to-refresh&gt;</mark>
-  &lt;!-- Your content --&gt;
+  &lt;div class=&quot;content&quot;&gt;
+    &lt;h3&gt;Refresh with esm.sh&lt;/h3&gt;
+    &lt;p&gt;
+      This page loads the component class from
+      &lt;code&gt;esm.sh&lt;/code&gt; and registers it manually.
+    &lt;/p&gt;
+    &lt;p&gt;
+      Pull down to trigger the refresh event. The handler completes after
+      a short timeout.
+    &lt;/p&gt;
+  &lt;/div&gt;
 <mark>&lt;/pull-to-refresh&gt;</mark>
-&lt;p id="status" role="status"&gt;Ready&lt;/p&gt;
-&lt;form data-refresh&gt;
-  &lt;button type="submit"&gt;Refresh&lt;/button&gt;
-&lt;/form&gt;</code></pre>
+&lt;p id=&quot;status&quot; role=&quot;status&quot;&gt;Ready&lt;/p&gt;
+&lt;form data-refresh=&quot;&quot;&gt;
+  &lt;button type=&quot;submit&quot;&gt;Refresh&lt;/button&gt;
+&lt;/form&gt;
+&lt;p&gt;
+  If the CDN or JavaScript is unavailable, Refresh reloads the document.
+  Content remains available.
+&lt;/p&gt;
+&lt;noscript&gt;&lt;p&gt;JavaScript is off. Use Refresh to reload this page.&lt;/p&gt;&lt;/noscript&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const component = root.querySelector('pull-to-refresh');
+  const status = root.querySelector('#status');
+  const random = root.querySelector('#random');
+  const form = root.querySelector('[data-refresh]');
+  const view = (root.ownerDocument || root).defaultView;
+  let active = true;
+  let pending = false;
+  let timer;
+  let complete;
+  const submit = (event) =&gt; {
+    if (typeof component.triggerRefresh !== 'function') return;
+    event.preventDefault();
+    if (!pending &amp;&amp; !component.isRefreshing) component.triggerRefresh();
+  };
+  const refresh = (event) =&gt; {
+    if (pending) {
+      event.detail.complete();
+      return;
+    }
+    pending = true;
+    complete = event.detail.complete;
+    status.textContent = 'Refreshing...';
+    timer = view.setTimeout(() =&gt; {
+      if (!active) return;
+      try {
+        status.textContent = 'Complete! Use Refresh or pull again.';
+      } catch (error) {
+        console.error('Example refresh failed.', error);
+        status.textContent =
+          'Refresh failed. Use Refresh to try again.';
+      } finally {
+        pending = false;
+        complete();
+        complete = undefined;
+      }
+    }, 750);
+  };
+  form.addEventListener('submit', submit);
+  component.addEventListener('ptr:refresh', refresh);
+  return () =&gt; {
+    active = false;
+    view.clearTimeout(timer);
+    form.removeEventListener('submit', submit);
+    component.removeEventListener('ptr:refresh', refresh);
+    if (complete) complete();
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
@@ -137,7 +194,7 @@ document.addEventListener('submit', (event) =&gt; {
 								</div>
 							</pull-to-refresh>
 							<p id="status" role="status">Ready</p>
-							<form data-refresh>
+							<form data-refresh="">
 								<button type="submit">Refresh</button>
 							</form>
 							<p>
@@ -169,24 +226,14 @@ document.addEventListener('submit', (event) =&gt; {
 				>.
 			</p>
 		</footer>
-		<script src="./refresh.js" type="module"></script>
-
 		<script type="module">
 			import { PullToRefreshElement } from 'https://esm.sh/@aarongustafson/pull-to-refresh@1.3.1/pull-to-refresh.js?bundle&target=es2022';
 
 			if (!customElements.get('pull-to-refresh')) {
 				customElements.define('pull-to-refresh', PullToRefreshElement);
 			}
-
-			document.addEventListener('ptr:refresh', (event) => {
-				const status = document.getElementById('status');
-				status.textContent = 'Refreshing...';
-				setTimeout(() => {
-					status.textContent = 'Complete! Use Refresh or pull again.';
-					event.detail.complete();
-				}, 750);
-			});
 		</script>
+		<script type="module" src="./example-behaviors.js"></script>
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

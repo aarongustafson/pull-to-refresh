@@ -1,6 +1,9 @@
 # Agent instructions
 
 Read [the demo editing guide](demo/README.md) before changing demos or their tests.
+Author component examples in [examples/](examples/README.md), then run
+`npm run examples:build` and commit the generated demos and catalog.
+Do not edit generated HTML, styles, or catalog files directly.
 
 - Shared demo assets and tests come from
   [web-component-starter](https://github.com/aarongustafson/web-component-starter).

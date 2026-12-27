@@ -1,0 +1,43 @@
+{
+	"id": "custom-messages",
+	"title": "Custom Messages",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Custom Messages code 3",
+		"live": "Live example"
+	},
+	"live": {
+		"context": "document",
+		"output": "demo/custom-text.html",
+		"html": "example.html",
+		"registration": "registration.html",
+		"head": "head.html",
+		"behavior": {
+			"file": "behavior.js",
+			"export": "mount"
+		}
+	},
+	"frame": {
+		"title": "Custom messages pull-to-refresh demo",
+		"openLabel": "Open this example",
+		"height": 420
+	},
+	"sources": [
+		{
+			"file": "registration.html",
+			"language": "html"
+		},
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L1-L32"]
+		},
+		{
+			"file": "behavior.js",
+			"language": "javascript"
+		}
+	],
+	"storybook": false
+}

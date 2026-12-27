@@ -1,0 +1,22 @@
+<pull-to-refresh>
+	<div class="content">
+		<h3>Refresh with esm.sh</h3>
+		<p>
+			This page loads the component class from
+			<code>esm.sh</code> and registers it manually.
+		</p>
+		<p>
+			Pull down to trigger the refresh event. The handler completes after
+			a short timeout.
+		</p>
+	</div>
+</pull-to-refresh>
+<p id="status" role="status">Ready</p>
+<form data-refresh="">
+	<button type="submit">Refresh</button>
+</form>
+<p>
+	If the CDN or JavaScript is unavailable, Refresh reloads the document.
+	Content remains available.
+</p>
+<noscript><p>JavaScript is off. Use Refresh to reload this page.</p></noscript>

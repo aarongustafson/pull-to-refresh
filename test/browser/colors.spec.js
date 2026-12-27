@@ -117,7 +117,9 @@ for (const name of ['esm', 'unpkg']) {
 		page,
 	}) => {
 		await demo(page, name);
-		const snippet = await page.locator('pre code').first().textContent();
+		const snippet = (await page.locator('pre code').allTextContents()).join(
+			'\n',
+		);
 		await page.route('**/copied-example.html', (route) =>
 			route.fulfill({
 				contentType: 'text/html',

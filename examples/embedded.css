@@ -22,8 +22,11 @@ body {
 	overflow-wrap: anywhere;
 }
 
-body:not([data-demo-variant='compact']) > section,
-body:not([data-demo-variant='compact']) > section > pull-to-refresh {
+body:not(:has(#basic-refresh, #selection-restoration-refresh)) > main > section,
+body:not(:has(#basic-refresh, #selection-restoration-refresh))
+	> main
+	> section
+	> pull-to-refresh {
 	height: 100%;
 }
 
@@ -31,7 +34,7 @@ body:not([data-demo-variant='compact']) > section > pull-to-refresh {
 	padding: 20px;
 }
 
-body[data-demo-variant='compact'] .demo-content {
+body:has(#basic-refresh, #selection-restoration-refresh) .demo-content {
 	padding: 1rem;
 }
 
@@ -83,4 +86,8 @@ footer {
 			background: color-mix(in srgb, ButtonFace 95%, ButtonText);
 		}
 	}
+}
+
+body > main {
+	height: 100%;
 }

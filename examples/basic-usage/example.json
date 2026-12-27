@@ -1,0 +1,43 @@
+{
+	"id": "basic-usage",
+	"title": "Basic Usage",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Basic Usage code 1",
+		"live": "Live example"
+	},
+	"live": {
+		"context": "document",
+		"output": "demo/basic.html",
+		"html": "example.html",
+		"registration": "registration.html",
+		"head": "head.html",
+		"behavior": {
+			"file": "behavior.js",
+			"export": "mount"
+		}
+	},
+	"frame": {
+		"title": "Basic pull-to-refresh demo",
+		"openLabel": "Open this example",
+		"height": 420
+	},
+	"sources": [
+		{
+			"file": "registration.html",
+			"language": "html"
+		},
+		{
+			"file": "example.html",
+			"language": "html",
+			"include": ["L1-L23"]
+		},
+		{
+			"file": "behavior.js",
+			"language": "javascript"
+		}
+	],
+	"storybook": false
+}
