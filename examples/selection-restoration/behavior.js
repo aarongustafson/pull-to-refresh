@@ -30,9 +30,10 @@ export function mount(root) {
 				status.textContent =
 					'Refresh failed. Use Refresh to try again.';
 			} finally {
-				pending = false;
-				complete();
+				const finish = complete;
 				complete = undefined;
+				pending = false;
+				finish();
 			}
 		}, 1000);
 	};
@@ -43,6 +44,8 @@ export function mount(root) {
 		view.clearTimeout(timer);
 		form.removeEventListener('submit', submit);
 		component.removeEventListener('ptr:refresh', refresh);
-		if (complete) complete();
+		const finish = complete;
+		complete = undefined;
+		if (finish) finish();
 	};
 }

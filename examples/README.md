@@ -17,6 +17,8 @@ position, language, configuration, and registration. Their `live.context` is
 `"document"` and their existing demo URLs remain stable. The compiler generates
 the child documents and their iframe links. These examples are explicitly
 excluded from inline Storybook use; the catalog still describes them.
+Their `live.footer` files are emitted outside `main`, retaining the native
+page-footer landmark.
 
 The CDN examples use inline markup and separate registration. They’re also
 excluded from Storybook, which uses its own registration. Keep the complete

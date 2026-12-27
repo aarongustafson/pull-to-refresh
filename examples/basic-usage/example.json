@@ -14,6 +14,7 @@
 		"html": "example.html",
 		"registration": "registration.html",
 		"head": "head.html",
+		"footer": "footer.html",
 		"behavior": {
 			"file": "behavior.js",
 			"export": "mount"

@@ -32,9 +32,10 @@ export function mount(root) {
 				status.textContent =
 					'Échec de l’actualisation. Le numéro précédent reste inchangé. Utilisez Actualiser pour réessayer.';
 			} finally {
-				pending = false;
-				complete();
+				const finish = complete;
 				complete = undefined;
+				pending = false;
+				finish();
 			}
 		}, 1500);
 	};
@@ -45,6 +46,8 @@ export function mount(root) {
 		view.clearTimeout(timer);
 		form.removeEventListener('submit', submit);
 		component.removeEventListener('ptr:refresh', refresh);
-		if (complete) complete();
+		const finish = complete;
+		complete = undefined;
+		if (finish) finish();
 	};
 }

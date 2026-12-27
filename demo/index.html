@@ -191,9 +191,10 @@
         status.textContent =
           'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';
       } finally {
-        pending = false;
-        complete();
+        const finish = complete;
         complete = undefined;
+        pending = false;
+        finish();
       }
     }, 1500);
   };
@@ -204,7 +205,9 @@
     view.clearTimeout(timer);
     form.removeEventListener('submit', submit);
     component.removeEventListener('ptr:refresh', refresh);
-    if (complete) complete();
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
   };
 }</mark>
 <mark>mount(document);</mark>
@@ -310,9 +313,10 @@
         status.textContent =
           'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';
       } finally {
-        pending = false;
-        complete();
+        const finish = complete;
         complete = undefined;
+        pending = false;
+        finish();
       }
     }, 1500);
   };
@@ -323,7 +327,9 @@
     view.clearTimeout(timer);
     form.removeEventListener('submit', submit);
     component.removeEventListener('ptr:refresh', refresh);
-    if (complete) complete();
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
   };
 }</mark>
 <mark>mount(document);</mark>
@@ -454,9 +460,10 @@
         status.textContent =
           'Refresh failed. Your previous number is unchanged. Use Refresh to try again.';
       } finally {
-        pending = false;
-        complete();
+        const finish = complete;
         complete = undefined;
+        pending = false;
+        finish();
       }
     }, 1500);
   };
@@ -467,7 +474,9 @@
     view.clearTimeout(timer);
     form.removeEventListener('submit', submit);
     component.removeEventListener('ptr:refresh', refresh);
-    if (complete) complete();
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
   };
 }</mark>
 <mark>mount(document);</mark>
@@ -581,9 +590,10 @@
         status.textContent =
           'Refresh failed. Use Refresh to try again.';
       } finally {
-        pending = false;
-        complete();
+        const finish = complete;
         complete = undefined;
+        pending = false;
+        finish();
       }
     }, 1000);
   };
@@ -594,7 +604,9 @@
     view.clearTimeout(timer);
     form.removeEventListener('submit', submit);
     component.removeEventListener('ptr:refresh', refresh);
-    if (complete) complete();
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
   };
 }</mark>
 <mark>mount(document);</mark>
@@ -710,9 +722,10 @@
         status.textContent =
           'No se pudo actualizar. El número anterior no ha cambiado. Use Actualizar para volver a intentarlo.';
       } finally {
-        pending = false;
-        complete();
+        const finish = complete;
         complete = undefined;
+        pending = false;
+        finish();
       }
     }, 1500);
   };
@@ -723,7 +736,9 @@
     view.clearTimeout(timer);
     form.removeEventListener('submit', submit);
     component.removeEventListener('ptr:refresh', refresh);
-    if (complete) complete();
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
   };
 }</mark>
 <mark>mount(document);</mark>
@@ -842,9 +857,10 @@
         status.textContent =
           'Échec de l’actualisation. Le numéro précédent reste inchangé. Utilisez Actualiser pour réessayer.';
       } finally {
-        pending = false;
-        complete();
+        const finish = complete;
         complete = undefined;
+        pending = false;
+        finish();
       }
     }, 1500);
   };
@@ -855,7 +871,9 @@
     view.clearTimeout(timer);
     form.removeEventListener('submit', submit);
     component.removeEventListener('ptr:refresh', refresh);
-    if (complete) complete();
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
   };
 }</mark>
 <mark>mount(document);</mark>
@@ -968,9 +986,10 @@
         status.textContent =
           '更新に失敗しました。前の番号は変わりません。「更新」で再試行してください。';
       } finally {
-        pending = false;
-        complete();
+        const finish = complete;
         complete = undefined;
+        pending = false;
+        finish();
       }
     }, 1500);
   };
@@ -981,7 +1000,9 @@
     view.clearTimeout(timer);
     form.removeEventListener('submit', submit);
     component.removeEventListener('ptr:refresh', refresh);
-    if (complete) complete();
+    const finish = complete;
+    complete = undefined;
+    if (finish) finish();
   };
 }</mark>
 <mark>mount(document);</mark>
