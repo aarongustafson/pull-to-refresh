@@ -443,6 +443,9 @@ behavior. The browser suite tracks a known Ubuntu WebKit dark
 
 ## Development and testing
 
+Follow [the development setup](CONTRIBUTING.md#development-setup) for the
+required Node.js/npm versions and a clean dependency install.
+
 Browser CI uses the official Playwright image rather than downloading browser
 engines and system packages on each run. Keep its version in
 `.github/workflows/ci.yml` aligned with the locked Playwright packages;
@@ -454,7 +457,6 @@ Failed tests retain traces in `test-results/`, uploaded as
 network data, so review their contents before sharing.
 
 ```sh
-npm install
 npm run lint
 npm run format
 npm run test:run
