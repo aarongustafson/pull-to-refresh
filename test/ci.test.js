@@ -12,6 +12,7 @@ const assertMainCiJob = (workflow) => {
 	const job = parseYaml(workflow).jobs.test;
 	expect(job).toBeDefined();
 	expect(job.if).toBeUndefined();
+	expect(job.needs).toBeUndefined();
 };
 
 const strictNpmInstall = [
@@ -176,6 +177,9 @@ const assertCiInstallPolicy = (
 		expect(
 			parsed.on?.workflow_dispatch?.inputs?.publish_mode?.default,
 		).toBe('dry-run');
+		expect(parsed.on?.workflow_dispatch?.inputs?.publish_mode?.type).toBe(
+			'choice',
+		);
 		expect(
 			parsed.on?.workflow_dispatch?.inputs?.publish_mode?.options,
 		).toEqual(['dry-run', 'publish']);
@@ -193,6 +197,8 @@ const assertCiInstallPolicy = (
 		let hasInstall = false;
 		let tagChecked = false;
 		let versionChecked = false;
+		let hasDryRunPublish = false;
+		let jobHasProductionPublish = false;
 		let requiresInstall = job.steps.some((step) =>
 			step.uses?.startsWith('actions/setup-node@'),
 		);
@@ -286,6 +292,7 @@ const assertCiInstallPolicy = (
 							'public',
 						]);
 						expect(step.if).toBe(dryRunPublishCondition);
+						hasDryRunPublish = true;
 					} else {
 						expect(tagChecked).toBe(true);
 						expect(command).toEqual([
@@ -302,6 +309,7 @@ const assertCiInstallPolicy = (
 						if (step.if !== publishCondition)
 							expect(versionChecked).toBe(true);
 						hasProductionPublish = true;
+						jobHasProductionPublish = true;
 					}
 					requiresInstall = true;
 					continue;
@@ -342,6 +350,7 @@ const assertCiInstallPolicy = (
 		}
 		if (requiresInstall || name === 'npm-12') expect(hasInstall).toBe(true);
 		if (name === 'npm-12') expect(nodeReady).toBe(true);
+		if (jobHasProductionPublish) expect(hasDryRunPublish).toBe(true);
 	}
 	if (publishing) expect(hasProductionPublish).toBe(true);
 };
@@ -1060,6 +1069,45 @@ it('keeps the main CI job unconditional for draft pull requests', () => {
 	workflow.jobs.test.if = workflow.jobs.browser.if;
 	expect(() => assertMainCiJob(stringify(workflow))).toThrow();
 });
+
+it('keeps the main CI job independent of draft-gated jobs', () => {
+	const workflow = parseYaml(
+		readFileSync('.github/workflows/ci.yml', 'utf8'),
+	);
+	workflow.jobs.test.needs = 'browser';
+	expect(() => assertMainCiJob(stringify(workflow))).toThrow();
+});
+
+it.each([undefined, 'string'])(
+	'requires the manual publishing choice input type: %s',
+	(type) => {
+		const { workflow, assertPolicy } = publishingFixture();
+		workflow.on.workflow_dispatch.inputs.publish_mode.type = type;
+		expect(assertPolicy).toThrow();
+	},
+);
+
+it.each(['removed', 'moved to another job'])(
+	'requires the dry run in the production publishing job: %s',
+	(mode) => {
+		const { workflow, job, assertPolicy } = publishingFixture();
+		const dryRun = job.steps.find(
+			(step) => step.run === 'npm publish --dry-run --access public',
+		);
+		job.steps = job.steps.filter((step) => step !== dryRun);
+		if (mode === 'moved to another job')
+			workflow.jobs['dry-run-only'] = {
+				...job,
+				steps: [
+					...job.steps.filter(
+						(step) => !isProductionPublishStep(step),
+					),
+					dryRun,
+				],
+			};
+		expect(assertPolicy).toThrow();
+	},
+);
 
 it.each(["npm ci $'--ignore-scripts'", 'npm ci $"--ignore-scripts"'])(
 	'rejects Bash-only quoting in container installs: %s',
