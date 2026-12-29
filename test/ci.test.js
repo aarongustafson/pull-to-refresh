@@ -8,6 +8,11 @@ const pullRequestEvent = (event) =>
 	new RegExp(`(?:\\[|,)\\s*${event}\\s*(?=,|\\])`);
 const draftJobGate =
 	/^ {8}if: github\.event_name != 'pull_request' \|\| !github\.event\.pull_request\.draft$/m;
+const assertMainCiJob = (workflow) => {
+	const job = parseYaml(workflow).jobs.test;
+	expect(job).toBeDefined();
+	expect(job.if).toBeUndefined();
+};
 
 const strictNpmInstall = [
 	'npm',
@@ -167,7 +172,7 @@ const assertCiInstallPolicy = (
 		if (approved === true) expect(name).not.toContain('*');
 	const parsed = parseYaml(workflow);
 	if (publishing) {
-		expect(parsed.on?.push?.tags).toEqual(['v*']);
+		expect(parsed.on?.push).toEqual({ tags: ['v*'] });
 		expect(
 			parsed.on?.workflow_dispatch?.inputs?.publish_mode?.default,
 		).toBe('dry-run');
@@ -387,6 +392,7 @@ it('runs CI when pull requests become ready or return to draft', () => {
 
 it('keeps draft checks small without dropping full ready, main, or manual checks', () => {
 	const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
+	assertMainCiJob(workflow);
 	const triggers = workflow.match(/^on:\n(?:[ \t].*\n|\n)*/m)?.[0];
 	expect(triggers).toBeDefined();
 	expect(triggers).toMatch(/^ {4}push:\n {8}branches: \[main\]$/m);
@@ -1040,6 +1046,20 @@ it.each(['missing tag trigger', 'missing publish choice', 'missing events'])(
 		expect(assertPolicy).toThrow();
 	},
 );
+
+it('rejects publishing push triggers that also select branches', () => {
+	const { workflow, assertPolicy } = publishingFixture();
+	workflow.on.push.branches = ['main'];
+	expect(assertPolicy).toThrow();
+});
+
+it('keeps the main CI job unconditional for draft pull requests', () => {
+	const workflow = parseYaml(
+		readFileSync('.github/workflows/ci.yml', 'utf8'),
+	);
+	workflow.jobs.test.if = workflow.jobs.browser.if;
+	expect(() => assertMainCiJob(stringify(workflow))).toThrow();
+});
 
 it.each(["npm ci $'--ignore-scripts'", 'npm ci $"--ignore-scripts"'])(
 	'rejects Bash-only quoting in container installs: %s',
