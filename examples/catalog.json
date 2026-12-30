@@ -5,7 +5,7 @@
 		"package": "@aarongustafson/pull-to-refresh",
 		"tagName": "pull-to-refresh",
 		"registrationExport": "./define.js",
-		"version": "1.3.1"
+		"version": "1.4.0"
 	},
 	"styles": ".demo iframe {\n\twidth: 100%;\n\theight: 420px;\n\tborder: none;\n\tdisplay: block;\n}\n\n.demo-link {\n\tdisplay: block;\n\tpadding: 8px 12px;\n\ttext-align: center;\n\tbackground: Canvas;\n\tborder-top: 1px solid;\n\tcolor: LinkText;\n\ttext-decoration: underline;\n\tfont-size: 0.875rem;\n\ttransition: background 0.2s;\n}\n\n.demo-link:hover {\n\ttext-decoration-thickness: 0.15em;\n}\n\n.demo-link::after {\n\tcontent: ' \\2197';\n\tfont-size: 0.75rem;\n}\n\nbody[data-demo-variant='cdn'] pull-to-refresh {\n\tdisplay: block;\n\tmin-height: 100vh;\n\tbackground: Canvas;\n\tcolor: CanvasText;\n}\n\nbody[data-demo-variant='cdn'] .content {\n\tpadding: 3rem 2rem;\n\tmax-width: 40rem;\n\tmargin: 0 auto;\n\tline-height: 1.6;\n}\n\n[data-refresh] button {\n\tfont-weight: bold;\n\tmargin-block-start: 1rem;\n\tmargin-inline-end: 0.5rem;\n}\n\n@media (prefers-reduced-motion: reduce) {\n\tpull-to-refresh {\n\t\t--ptr-transition-duration: 0s;\n\t}\n\n\t.demo-link,\n\tpull-to-refresh,\n\tpull-to-refresh * {\n\t\tscroll-behavior: auto !important;\n\t\ttransition: none !important;\n\t}\n}\n",
 	"publicFiles": [
@@ -407,8 +407,8 @@
 				{
 					"file": "registration.html",
 					"language": "html",
-					"code": "<script type=\"module\">\n  import { PullToRefreshElement } from 'https://esm.sh/@aarongustafson/pull-to-refresh@1.3.1/pull-to-refresh.js?bundle&target=es2022';\n\n  if (!customElements.get('pull-to-refresh')) {\n    customElements.define('pull-to-refresh', PullToRefreshElement);\n  }\n</script>",
-					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { PullToRefreshElement } from 'https://esm.sh/@aarongustafson/pull-to-refresh@1.3.1/pull-to-refresh.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('pull-to-refresh')) {\n    customElements.define('pull-to-refresh', PullToRefreshElement);\n  }\n&lt;/script&gt;</mark>"
+					"code": "<script type=\"module\">\n  import { PullToRefreshElement } from 'https://esm.sh/@aarongustafson/pull-to-refresh@1.4.0/pull-to-refresh.js?bundle&target=es2022';\n\n  if (!customElements.get('pull-to-refresh')) {\n    customElements.define('pull-to-refresh', PullToRefreshElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { PullToRefreshElement } from 'https://esm.sh/@aarongustafson/pull-to-refresh@1.4.0/pull-to-refresh.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('pull-to-refresh')) {\n    customElements.define('pull-to-refresh', PullToRefreshElement);\n  }\n&lt;/script&gt;</mark>"
 				},
 				{
 					"file": "example.html",
